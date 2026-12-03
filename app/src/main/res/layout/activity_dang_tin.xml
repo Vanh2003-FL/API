@@ -375,22 +375,26 @@
                         android:minLines="3" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Thành phố (nơi gặp cụ thể hai bên tự nhắn trong phòng chat) -->
-                <TextView
-                    android:id="@+id/tvNhanThanhPho"
-                    style="@style/NhanMuc"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Thành phố *" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/nhomThanhPho"
+                <!-- Thành phố: tự gõ, có gợi ý (nơi gặp cụ thể hai bên tự nhắn trong phòng chat) -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/oThanhPho"
+                    style="@style/ONhap"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    app:selectionRequired="true"
-                    app:singleSelection="true" />
+                    android:layout_marginTop="12dp"
+                    android:hint="Thành phố *"
+                    app:placeholderText="Gõ tên thành phố, ví dụ: Hà Nội"
+                    app:startIconDrawable="@drawable/ic_pin">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/nhapThanhPho"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:completionThreshold="1"
+                        android:imeOptions="actionDone"
+                        android:inputType="textCapWords"
+                        android:maxLength="40" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
                     style="@style/ChuPhu"

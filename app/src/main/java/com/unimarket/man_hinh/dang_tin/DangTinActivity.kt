@@ -29,6 +29,7 @@ import com.unimarket.mo_hinh.TinDang
 import com.unimarket.tien_ich.CanhLe
 import com.unimarket.tien_ich.DinhDang
 import com.unimarket.tien_ich.HangSo
+import com.unimarket.tien_ich.GoiYThanhPho
 import com.unimarket.tien_ich.LuuAnh
 import com.unimarket.xu_ly_nghiep_vu.GoiYGia
 import com.unimarket.xu_ly_nghiep_vu.KiemTraTinDang
@@ -67,7 +68,6 @@ class DangTinActivity : AppCompatActivity() {
     private var maCon: String? = null
     private var chaDangMo: String? = null
     private var tinhTrang = "TOT"
-    private var thanhPho = ""
     private var buoc = 1
     private var ketQuaGoiY = GoiYGia.KetQua()
     private var viecGoiY: Job? = null
@@ -249,6 +249,10 @@ class DangTinActivity : AppCompatActivity() {
             capNhatGoiY()
         }
 
+        // Thành phố: tự gõ, có gợi ý; đổi thành phố thì so giá với tin cùng thành phố
+        GoiYThanhPho.gan(binding.nhapThanhPho)
+        binding.nhapThanhPho.doAfterTextChanged { binding.oThanhPho.error = null; capNhatGoiY() }
+
         // Thay đổi các ô ảnh hưởng tới giá → tính lại gợi ý
         binding.nhapTieuDe.doAfterTextChanged { binding.oTieuDe.error = null; capNhatGoiY() }
         binding.nhapGiaBia.doAfterTextChanged { capNhatGoiY() }
@@ -295,7 +299,7 @@ class DangTinActivity : AppCompatActivity() {
                 tieuDe = binding.nhapTieuDe.text.toString(),
                 danhMucCon = con,
                 tinhTrang = tinhTrang,
-                thanhPho = thanhPho,
+                thanhPho = thanhPho(),
                 giaGoc = giaGoc(),
                 namMua = namMua(),
                 boQuaId = tinSua?.id ?: 0
@@ -344,9 +348,8 @@ class DangTinActivity : AppCompatActivity() {
         val nam = namMua()
         val namNay = Calendar.getInstance().get(Calendar.YEAR)
         binding.oNamMua.error = if (nam != null && (nam < 1990 || nam > namNay)) "Năm không hợp lệ" else null
-        val loiThanhPho = !HangSo.laThanhPho(thanhPho)
-        binding.tvNhanThanhPho.text = if (loiThanhPho) "Thành phố * (chưa chọn)" else "Thành phố *"
-        binding.tvNhanThanhPho.setTextColor(ContextCompat.getColor(this, if (loiThanhPho) R.color.loi else R.color.chu))
+        val loiThanhPho = !HangSo.laThanhPho(thanhPho())
+        binding.oThanhPho.error = if (loiThanhPho) "Nhập thành phố nơi bạn giao dịch" else null
         val hopLe = listOf(binding.oTieuDe, binding.oMoTa, binding.oGia, binding.oMonHoc, binding.oNamMua).all { it.error == null } && !loiThanhPho
         if (!hopLe) thongBao("Vui lòng sửa các ô được đánh dấu đỏ")
         return hopLe
@@ -381,7 +384,7 @@ class DangTinActivity : AppCompatActivity() {
             tinhTrang = tinhTrang,
             thuocTinh = thuocTinh.joinToString("\n"),
             anh = dsAnh.joinToString(";"),
-            thanhPho = thanhPho,
+            thanhPho = thanhPho(),
             coGiaoHang = binding.cbGiaoHang.isChecked,
             // Lưu kết quả gợi ý tại thời điểm đăng để sau này đo độ chính xác (so với giá bán thật)
             giaGoiY = if (kq.coGoiY) kq.giaGoiY else null,
@@ -447,18 +450,14 @@ class DangTinActivity : AppCompatActivity() {
     }
 
     // ===================== TIỆN ÍCH =====================
-    /** Vẽ nhóm chip thành phố và chọn sẵn một thành phố (ví dụ thành phố trong hồ sơ). */
+    /** Điền sẵn thành phố (ví dụ thành phố trong hồ sơ); người đăng vẫn sửa được. */
     private fun chonThanhPho(tp: String) {
-        thanhPho = if (HangSo.laThanhPho(tp)) tp else ""
-        taoChip(binding.nhomThanhPho, HangSo.DS_THANH_PHO.map { it to it }, thanhPho) {
-            thanhPho = it
-            binding.tvNhanThanhPho.text = "Thành phố *"
-            binding.tvNhanThanhPho.setTextColor(ContextCompat.getColor(this, R.color.chu))
-            capNhatGoiY() // so giá với tin cùng thành phố
-        }
+        binding.nhapThanhPho.setText(tp, false)
     }
 
-    /** Tạo nhóm chip chọn một (tình trạng, thành phố). luaChon: danh sách (mã, chữ hiển thị). */
+    private fun thanhPho(): String = HangSo.chuanHoaThanhPho(binding.nhapThanhPho.text.toString())
+
+    /** Tạo nhóm chip chọn một (tình trạng). luaChon: danh sách (mã, chữ hiển thị). */
     private fun taoChip(nhom: ChipGroup, luaChon: List<Pair<String, String>>, dangChon: String, khiChon: (String) -> Unit) {
         nhom.setOnCheckedStateChangeListener(null)
         nhom.removeAllViews()

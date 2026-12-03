@@ -3,12 +3,14 @@ package com.unimarket.du_lieu.dulieu_mau
 import androidx.room.withTransaction
 import com.unimarket.du_lieu.database.AppDatabase
 import com.unimarket.mo_hinh.BaoCao
+import com.unimarket.mo_hinh.CauHinh
 import com.unimarket.mo_hinh.CuocTroChuyen
 import com.unimarket.mo_hinh.LichHen
 import com.unimarket.mo_hinh.NguoiDung
 import com.unimarket.mo_hinh.ThongBao
 import com.unimarket.mo_hinh.TinDang
 import com.unimarket.mo_hinh.TinNhan
+import com.unimarket.mo_hinh.YeuCauDayTin
 import com.unimarket.mo_hinh.YeuThich
 import com.unimarket.tien_ich.DinhDang
 import com.unimarket.tien_ich.HangSo
@@ -17,6 +19,7 @@ import com.unimarket.tien_ich.HangSo.MOT_NGAY
 import com.unimarket.tien_ich.LuuAnh
 import com.unimarket.tien_ich.MaHoa
 import com.unimarket.du_lieu.repository.DanhMucRepository
+import com.unimarket.du_lieu.repository.DayTinRepository
 import com.unimarket.xu_ly_nghiep_vu.GoiYGia
 import com.unimarket.xu_ly_nghiep_vu.QuyTacLichHen
 import java.util.Calendar
@@ -257,6 +260,43 @@ object DuLieuMau {
 
         // ---------- 5. Phòng chat, lịch hẹn, đánh giá ----------
         napGiaoDich(db, bayGio, dsTin, idTin, ::id, ::tinCo)
+
+        // ---------- 6. Đẩy tin có thanh toán ----------
+        // Tài khoản nhận tiền MẪU (quản trị viên sửa trong Quản trị → Thanh toán đẩy tin)
+        db.dayTinDao().luuCauHinh(
+            listOf(
+                CauHinh(HangSo.CH_NGAN_HANG, "Vietcombank"),
+                CauHinh(HangSo.CH_SO_TAI_KHOAN, "1023456789"),
+                CauHinh(HangSo.CH_CHU_TAI_KHOAN, "UNIMARKET ADMIN")
+            )
+        )
+        // Các tin đang nổi bật trong dữ liệu mẫu = yêu cầu đã được quản trị viên xác nhận
+        dsTin.forEachIndexed { i, t ->
+            if (t.soLanDayTin == 0) return@forEachIndexed
+            db.dayTinDao().them(
+                YeuCauDayTin(
+                    tinDangId = idTin[i], nguoiBanId = t.nguoiBanId, soNgay = 3, phi = HangSo.PHI_DAY_TIN,
+                    noiDungChuyenKhoan = DayTinRepository.noiDungChuyenKhoan(idTin[i]), trangThai = HangSo.YC_DA_XAC_NHAN,
+                    nguoiXuLyId = id("admin"), ngayTao = bayGio - MOT_NGAY - 2 * MOT_GIO, ngayXuLy = bayGio - MOT_NGAY
+                )
+            )
+        }
+        // Một yêu cầu đang chờ: Lan vừa chuyển khoản đẩy tin quạt → quản trị viên có việc để demo
+        val quatLan = tinCo("Quạt bàn 3 cánh 30 cm")
+        val ycCho = db.dayTinDao().them(
+            YeuCauDayTin(
+                tinDangId = quatLan, nguoiBanId = id("lan"), soNgay = 3, phi = HangSo.PHI_DAY_TIN,
+                noiDungChuyenKhoan = DayTinRepository.noiDungChuyenKhoan(quatLan), ngayTao = bayGio - 20 * 60_000
+            )
+        )
+        db.thongBaoDao().them(
+            ThongBao(
+                nguoiNhanId = id("admin"), loai = "DAY_TIN_CHO", tieuDe = "Có yêu cầu đẩy tin cần xác nhận",
+                noiDung = "Nguyễn Thị Lan báo đã chuyển 10.000đ (ND: ${DayTinRepository.noiDungChuyenKhoan(quatLan)}) để đẩy " +
+                    "“Quạt bàn 3 cánh 30 cm” 3 ngày. Kiểm tra tài khoản rồi xác nhận.",
+                loaiLienKet = "DUYET_DAY_TIN", lienKetId = ycCho, daDay = true, thoiGian = bayGio - 20 * 60_000
+            )
+        )
     }
 
     /**

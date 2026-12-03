@@ -113,22 +113,26 @@
                 android:checked="true"
                 android:text="Zalo dùng số điện thoại này" />
 
-            <!-- Thành phố: chỉ cần thành phố, không hỏi trường hay điểm giao dịch -->
-            <TextView
-                android:id="@+id/tvNhanThanhPho"
-                style="@style/NhanMuc"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Thành phố *" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/nhomThanhPho"
+            <!-- Thành phố: người dùng tự gõ, có danh sách gợi ý (không hỏi trường hay điểm giao dịch) -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/oThanhPho"
+                style="@style/ONhap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                app:selectionRequired="false"
-                app:singleSelection="true" />
+                android:layout_marginTop="12dp"
+                android:hint="Thành phố *"
+                app:placeholderText="Gõ tên thành phố, ví dụ: Hà Nội"
+                app:startIconDrawable="@drawable/ic_pin">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/nhapThanhPho"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:completionThreshold="1"
+                    android:imeOptions="actionDone"
+                    android:inputType="textCapWords"
+                    android:maxLength="40" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
                 style="@style/ChuPhu"

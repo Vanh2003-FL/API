@@ -13,7 +13,8 @@ import com.unimarket.xu_ly_nghiep_vu.LichNhac
 import java.util.Calendar
 
 /**
- * Xử lý phía NGƯỜI BÁN: gợi ý giá, đăng tin, sửa tin, đẩy tin, gia hạn, xoá.
+ * Xử lý phía NGƯỜI BÁN: gợi ý giá, đăng tin, sửa tin, gia hạn, xoá.
+ * (Đẩy tin có thanh toán nằm ở DayTinRepository.)
  * (Đánh dấu đã bán nằm ở GiaoDichRepository vì liên quan lịch hẹn và người mua.)
  * Lỗi nghiệp vụ được ném ra kèm câu tiếng Việt để màn hình hiển thị.
  */
@@ -110,21 +111,6 @@ class DangTinRepository(context: Context) {
     /** Số người đã lưu từng tin: map id tin → số lượt lưu. */
     suspend fun demLuotLuu(dsTin: List<TinDang>): Map<Long, Int> =
         dsTin.associate { it.id to db.yeuThichDao().demTheoTin(it.id) }
-
-    /** Đẩy tin (thanh toán mô phỏng): tin lên mục Nổi bật thêm soNgay ngày, cộng doanh thu. */
-    suspend fun dayTin(tinId: Long, soNgay: Int, phi: Long) {
-        val tin = dao.layTheoId(tinId) ?: return
-        val bayGio = System.currentTimeMillis()
-        val tuLuc = maxOf(bayGio, tin.dayTinDen ?: 0)
-        dao.capNhat(
-            tin.copy(
-                dayTinDen = tuLuc + soNgay * HangSo.MOT_NGAY,
-                soLanDayTin = tin.soLanDayTin + 1,
-                doanhThuDayTin = tin.doanhThuDayTin + phi,
-                ngayCapNhat = bayGio
-            )
-        )
-    }
 
     /** Gia hạn thêm 30 ngày, tối đa 2 lần mỗi tin. */
     suspend fun giaHan(tinId: Long) {

@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import com.unimarket.du_lieu.dao.BaoCaoDao
 import com.unimarket.du_lieu.dao.CuocTroChuyenDao
 import com.unimarket.du_lieu.dao.DanhMucDao
+import com.unimarket.du_lieu.dao.DayTinDao
 import com.unimarket.du_lieu.dao.LichHenDao
 import com.unimarket.du_lieu.dao.NguoiDungDao
 import com.unimarket.du_lieu.dao.ThongBaoDao
@@ -14,6 +15,7 @@ import com.unimarket.du_lieu.dao.TinDangDao
 import com.unimarket.du_lieu.dao.TinNhanDao
 import com.unimarket.du_lieu.dao.YeuThichDao
 import com.unimarket.mo_hinh.BaoCao
+import com.unimarket.mo_hinh.CauHinh
 import com.unimarket.mo_hinh.CuocTroChuyen
 import com.unimarket.mo_hinh.DanhMuc
 import com.unimarket.mo_hinh.LichHen
@@ -21,6 +23,7 @@ import com.unimarket.mo_hinh.NguoiDung
 import com.unimarket.mo_hinh.ThongBao
 import com.unimarket.mo_hinh.TinDang
 import com.unimarket.mo_hinh.TinNhan
+import com.unimarket.mo_hinh.YeuCauDayTin
 import com.unimarket.mo_hinh.YeuThich
 
 /**
@@ -30,7 +33,8 @@ import com.unimarket.mo_hinh.YeuThich
 @Database(
     entities = [
         NguoiDung::class, TinDang::class, YeuThich::class, CuocTroChuyen::class,
-        TinNhan::class, LichHen::class, ThongBao::class, BaoCao::class, DanhMuc::class
+        TinNhan::class, LichHen::class, ThongBao::class, BaoCao::class, DanhMuc::class,
+        YeuCauDayTin::class, CauHinh::class
     ],
     // v2 (Sprint 3): thêm cột tin_dang.doanhThuDayTin
     // v3 (Sprint 4): thêm chỉ mục lich_hen.nguoiMuaId (đếm yêu cầu đang chờ của người mua)
@@ -39,7 +43,8 @@ import com.unimarket.mo_hinh.YeuThich
     // v6: dữ liệu mẫu mới (đồ điện tử kèm ảnh thật, bỏ tin sách) – tăng số phiên bản để máy đã cài tự nạp lại
     // v7: thêm ảnh chụp thật cho các tin Đồ dùng
     // v8: bỏ trường học và điểm giao dịch (hồ sơ, tin, lịch hẹn chỉ còn thành phố + giờ hẹn)
-    version = 8,
+    // v9: bảng yeu_cau_day_tin (đẩy tin phải chờ quản trị viên xác nhận chuyển khoản) và cau_hinh (tài khoản nhận tiền)
+    version = 9,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -53,6 +58,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun thongBaoDao(): ThongBaoDao
     abstract fun baoCaoDao(): BaoCaoDao
     abstract fun danhMucDao(): DanhMucDao
+    abstract fun dayTinDao(): DayTinDao
 
     companion object {
         const val TEN_FILE = "unimarket.db"

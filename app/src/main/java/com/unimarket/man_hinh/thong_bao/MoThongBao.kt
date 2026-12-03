@@ -9,6 +9,7 @@ import com.unimarket.du_lieu.repository.ThongBaoRepository
 import com.unimarket.man_hinh.chat.PhongChatActivity
 import com.unimarket.man_hinh.chi_tiet_san_pham.ChiTietSanPhamActivity
 import com.unimarket.man_hinh.dang_tin.TinCuaToiActivity
+import com.unimarket.man_hinh.quan_tri.DuyetDayTinActivity
 import com.unimarket.man_hinh.quan_tri.KiemDuyetActivity
 import com.unimarket.mo_hinh.ThongBao
 import kotlinx.coroutines.launch
@@ -31,6 +32,9 @@ object MoThongBao {
         "KIEM_DUYET" -> Kieu(R.drawable.ic_shield, R.color.thong_tin, R.color.nen_thong_tin)
         "BAO_CAO" -> Kieu(R.drawable.ic_flag, R.color.loi, R.color.nen_loi)
         "TIN_BI_AN" -> Kieu(R.drawable.ic_shield, R.color.canh_bao, R.color.nen_canh_bao)
+        "DAY_TIN_CHO" -> Kieu(R.drawable.ic_rocket, R.color.gia, R.color.nen_gia)
+        "DAY_TIN_OK" -> Kieu(R.drawable.ic_rocket, R.color.chinh, R.color.chinh_nhat)
+        "DAY_TIN_TU_CHOI" -> Kieu(R.drawable.ic_close, R.color.loi, R.color.nen_loi)
         else -> Kieu(R.drawable.ic_bell, R.color.chu_phu, R.color.nen_lom)
     }
 
@@ -47,6 +51,7 @@ object MoThongBao {
             "TIN_CUA_TOI" -> TinCuaToiActivity.mo(activity)
             "TIN_DANG" -> ChiTietSanPhamActivity.mo(activity, id)
             "KIEM_DUYET" -> activity.startActivity(Intent(activity, KiemDuyetActivity::class.java))
+            "DUYET_DAY_TIN" -> activity.startActivity(Intent(activity, DuyetDayTinActivity::class.java))
         }
     }
 }

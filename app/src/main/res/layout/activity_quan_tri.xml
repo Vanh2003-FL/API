@@ -145,6 +145,10 @@
                     layout="@layout/hang_menu" />
 
                 <include
+                    android:id="@+id/hangDayTin"
+                    layout="@layout/hang_menu" />
+
+                <include
                     android:id="@+id/hangNguoiDung"
                     layout="@layout/hang_menu" />
 

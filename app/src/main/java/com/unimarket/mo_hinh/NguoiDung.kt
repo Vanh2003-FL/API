@@ -17,7 +17,7 @@ data class NguoiDung(
     val hoTen: String,
     val soDienThoai: String = "",
     val zaloCungSo: Boolean = true,      // Zalo dùng chung số điện thoại
-    val thanhPho: String = "",           // một trong HangSo.DS_THANH_PHO
+    val thanhPho: String = "",           // người dùng tự gõ (có gợi ý), đã chuẩn hoá bằng HangSo.chuanHoaThanhPho
     val anhDaiDien: String? = null,      // đường dẫn file ảnh trong bộ nhớ app
     val vaiTro: String = "NGUOI_DUNG",   // NGUOI_DUNG hoặc QUAN_TRI
     val biKhoa: Boolean = false,

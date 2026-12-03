@@ -30,7 +30,7 @@ class QuanTriRepository(context: Context) {
         /** Các bảng được phép xem / xuất (đúng tên bảng trong SQLite). */
         val DS_BANG = listOf(
             "nguoi_dung", "tin_dang", "yeu_thich", "cuoc_tro_chuyen", "tin_nhan",
-            "lich_hen", "thong_bao", "bao_cao", "danh_muc"
+            "lich_hen", "thong_bao", "bao_cao", "danh_muc", "yeu_cau_day_tin", "cau_hinh"
         )
     }
 

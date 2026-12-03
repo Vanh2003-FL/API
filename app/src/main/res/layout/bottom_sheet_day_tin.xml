@@ -1,51 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bảng "Đẩy tin lên Nổi bật": chọn gói, thanh toán mô phỏng -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Bảng "Đẩy tin lên Nổi bật": chọn gói → chuyển khoản tới tài khoản quản trị viên → báo đã chuyển, chờ xác nhận -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:layout_height="wrap_content">
 
-    <TextView
-        style="@style/ChuTieuDe"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Đẩy tin lên Nổi bật" />
-
-    <TextView
-        style="@style/ChuPhu"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Tin hiện ở mục Nổi bật đầu trang chủ trong thành phố của bạn." />
+        android:orientation="vertical"
+        android:padding="20dp">
 
-    <RadioGroup
-        android:id="@+id/nhomGoi"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" />
+        <TextView
+            style="@style/ChuTieuDe"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Đẩy tin lên Nổi bật" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_canh_bao"
-        android:padding="10dp"
-        android:text="Thanh toán mô phỏng trong bài tập lớn, không trừ tiền thật. Doanh thu được ghi lại để thống kê."
-        android:textColor="@color/canh_bao"
-        android:textSize="13sp" />
+        <TextView
+            android:id="@+id/tvTenTin"
+            style="@style/ChuPhu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnThanhToan"
-        style="@style/NutChinh"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp" />
+        <TextView
+            style="@style/NhanMuc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="1. Chọn gói" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnHuy"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Huỷ" />
-</LinearLayout>
+        <RadioGroup
+            android:id="@+id/nhomGoi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/NhanMuc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="2. Chuyển khoản tới" />
+
+        <!-- Thông tin tài khoản nhận tiền (quản trị viên cấu hình) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_the"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <include
+                android:id="@+id/dongNganHang"
+                layout="@layout/dong_chuyen_khoan" />
+
+            <include
+                android:id="@+id/dongSoTaiKhoan"
+                layout="@layout/dong_chuyen_khoan" />
+
+            <include
+                android:id="@+id/dongChuTaiKhoan"
+                layout="@layout/dong_chuyen_khoan" />
+
+            <include
+                android:id="@+id/dongSoTien"
+                layout="@layout/dong_chuyen_khoan" />
+
+            <include
+                android:id="@+id/dongNoiDung"
+                layout="@layout/dong_chuyen_khoan" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_canh_bao"
+            android:padding="10dp"
+            android:text="Ghi đúng nội dung chuyển khoản để quản trị viên đối chiếu. Sau khi bạn bấm “Tôi đã chuyển khoản”, quản trị viên kiểm tra tiền về rồi xác nhận; tin được đẩy lên đầu trang chủ ngay khi xác nhận và bạn sẽ nhận thông báo."
+            android:textColor="@color/canh_bao"
+            android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnThanhToan"
+            style="@style/NutChinh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHuy"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Huỷ" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

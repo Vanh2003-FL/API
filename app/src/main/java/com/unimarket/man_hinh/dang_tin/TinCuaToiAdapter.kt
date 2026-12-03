@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.unimarket.R
 import com.unimarket.databinding.ItemTinCuaToiBinding
 import com.unimarket.mo_hinh.TinDang
 import com.unimarket.tien_ich.DinhDang
@@ -32,9 +33,11 @@ class TinCuaToiAdapter(private val thaoTac: ThaoTac) : RecyclerView.Adapter<TinC
     private var ds: List<TinDang> = emptyList()
     private var luotLuu: Map<Long, Int> = emptyMap()
     private var hoiMua: Map<Long, Int> = emptyMap()
+    private var choDayTin: Set<Long> = emptySet()
     private val ngayThang = SimpleDateFormat("dd/MM", Locale("vi"))
 
-    fun capNhat(dsMoi: List<TinDang>, soLuotLuu: Map<Long, Int>, soHoiMua: Map<Long, Int>) {
+    fun capNhat(dsMoi: List<TinDang>, soLuotLuu: Map<Long, Int>, soHoiMua: Map<Long, Int>, tinChoDayTin: Set<Long>) {
+        choDayTin = tinChoDayTin
         ds = dsMoi
         luotLuu = soLuotLuu
         hoiMua = soHoiMua
@@ -80,9 +83,14 @@ class TinCuaToiAdapter(private val thaoTac: ThaoTac) : RecyclerView.Adapter<TinC
             else -> ""
         }
 
+        // Nhãn đẩy tin: đang nổi bật, hoặc đang chờ quản trị viên xác nhận chuyển khoản
         val noiBat = LocTinDang.dangNoiBat(tin, bayGio)
-        b.tvNhanDayTin.visibility = if (noiBat) View.VISIBLE else View.GONE
-        b.tvNhanDayTin.text = "Đang đẩy tin · đến ${tin.dayTinDen?.let { ngayThang.format(Date(it)) }}"
+        val choXacNhan = tin.id in choDayTin
+        b.tvNhanDayTin.visibility = if (noiBat || choXacNhan) View.VISIBLE else View.GONE
+        b.tvNhanDayTin.text = if (choXacNhan) "Đẩy tin · chờ quản trị viên xác nhận thanh toán"
+        else "Đang đẩy tin · đến ${tin.dayTinDen?.let { ngayThang.format(Date(it)) }}"
+        b.tvNhanDayTin.setTextColor(ContextCompat.getColor(ctx, if (choXacNhan) R.color.canh_bao else R.color.gia))
+        b.tvNhanDayTin.backgroundTintList = ContextCompat.getColorStateList(ctx, if (choXacNhan) R.color.nen_canh_bao else R.color.nen_gia)
 
         // Nút theo trạng thái
         val dangBan = tin.trangThai == HangSo.TIN_DANG_BAN
@@ -96,7 +104,7 @@ class TinCuaToiAdapter(private val thaoTac: ThaoTac) : RecyclerView.Adapter<TinC
         b.tvHoiMua.setOnClickListener { thaoTac.xemHoiMua(tin) }
         b.btnSua.visibility = if (dangBan || hetHan) View.VISIBLE else View.GONE
         b.btnDaBan.visibility = if (dangBan || giaoDich) View.VISIBLE else View.GONE
-        b.btnDayTin.visibility = if (dangBan && !noiBat) View.VISIBLE else View.GONE
+        b.btnDayTin.visibility = if (dangBan && !noiBat && !choXacNhan) View.VISIBLE else View.GONE
         b.btnGiaHan.visibility =
             if (hetHan && tin.soLanGiaHan < HangSo.SO_LAN_GIA_HAN_TOI_DA) View.VISIBLE else View.GONE
         b.btnXoa.visibility = if (dangBan || hetHan) View.VISIBLE else View.GONE

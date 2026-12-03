@@ -18,6 +18,12 @@ import com.unimarket.databinding.ActivityTinCuaToiBinding
 import com.unimarket.databinding.BottomSheetDayTinBinding
 import com.unimarket.databinding.ChipLocBinding
 import com.unimarket.du_lieu.repository.DangTinRepository
+import com.unimarket.du_lieu.repository.DayTinRepository
+import com.unimarket.databinding.DongChuyenKhoanBinding
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.core.content.ContextCompat
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.unimarket.du_lieu.repository.GiaoDichRepository
 import com.unimarket.du_lieu.repository.NguoiDungRepository
 import com.unimarket.man_hinh.chat.BangGiaoDich
@@ -32,7 +38,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Màn Tin của tôi: 5 tab Đang bán / Đang giao dịch / Đã bán / Hết hạn / Bị ẩn.
- * Thao tác: sửa, đánh dấu đã bán (nhập giá chốt + chọn người mua), đẩy tin (thanh toán mô phỏng), gia hạn, xoá,
+ * Thao tác: sửa, đánh dấu đã bán (nhập giá chốt + chọn người mua), đẩy tin (chuyển khoản, chờ quản trị viên xác nhận), gia hạn, xoá,
  * xem những người đang hỏi mua.
  */
 class TinCuaToiActivity : AppCompatActivity(), TinCuaToiAdapter.ThaoTac {
@@ -56,12 +62,14 @@ class TinCuaToiActivity : AppCompatActivity(), TinCuaToiAdapter.ThaoTac {
     private lateinit var binding: ActivityTinCuaToiBinding
     private lateinit var repo: DangTinRepository
     private lateinit var giaoDich: GiaoDichRepository
+    private lateinit var dayTinRepo: DayTinRepository
     private var toiId = 0L
     private val adapter = TinCuaToiAdapter(this)
     private var tabDangChon = HangSo.TIN_DANG_BAN
     private var tatCa: List<TinDang> = emptyList()
     private var luotLuu: Map<Long, Int> = emptyMap()
     private var hoiMua: Map<Long, Int> = emptyMap()
+    private var choDayTin: Set<Long> = emptySet()   // tin đang chờ xác nhận thanh toán đẩy tin
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,6 +78,7 @@ class TinCuaToiActivity : AppCompatActivity(), TinCuaToiAdapter.ThaoTac {
         CanhLe.chuaVienHeThong(binding.root)
         repo = DangTinRepository(this)
         giaoDich = GiaoDichRepository(this)
+        dayTinRepo = DayTinRepository(this)
         tabDangChon = intent.getStringExtra(EXTRA_TAB) ?: HangSo.TIN_DANG_BAN
 
         binding.thanhTieuDe.setNavigationOnClickListener { finish() }
@@ -106,6 +115,7 @@ class TinCuaToiActivity : AppCompatActivity(), TinCuaToiAdapter.ThaoTac {
             tatCa = repo.layTinCuaToi(nd.id)
             luotLuu = repo.demLuotLuu(tatCa)
             hoiMua = giaoDich.demHoiMua(tatCa)
+            choDayTin = dayTinRepo.tinDangCho(nd.id)
             veDanhSach()
         }
     }
@@ -118,7 +128,7 @@ class TinCuaToiActivity : AppCompatActivity(), TinCuaToiAdapter.ThaoTac {
             chip.text = "$ten (${tatCa.count { thuocTab(it, chip.tag as String) }})"
         }
         val ds = tatCa.filter { thuocTab(it, tabDangChon) }
-        adapter.capNhat(ds, luotLuu, hoiMua)
+        adapter.capNhat(ds, luotLuu, hoiMua, choDayTin)
 
         val trong = binding.trong
         trong.root.visibility = if (ds.isEmpty()) View.VISIBLE else View.GONE
@@ -160,39 +170,81 @@ class TinCuaToiActivity : AppCompatActivity(), TinCuaToiAdapter.ThaoTac {
 
     override fun xemHoiMua(tin: TinDang) = ManHinhChinhActivity.moTinNhanTheoTin(this, tin.id, tin.tieuDe)
 
-    /** Đẩy tin: cần hồ sơ đầy đủ; chọn gói rồi "thanh toán" (mô phỏng). */
+    /**
+     * Đẩy tin: chọn gói → xem tài khoản nhận tiền của quản trị viên → chuyển khoản → bấm "Tôi đã chuyển khoản".
+     * Tin chưa được đẩy ngay: chờ quản trị viên xác nhận đã nhận tiền (người đăng sẽ nhận thông báo).
+     */
     override fun dayTin(tin: TinDang) {
         BoSungHoSo.kiemTra(this) {
-            val bang = BottomSheetDialog(this)
-            val b = BottomSheetDayTinBinding.inflate(layoutInflater)
-            bang.setContentView(b.root)
-            BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
-            var goiChon = HangSo.DS_GOI_DAY_TIN.first()
-            HangSo.DS_GOI_DAY_TIN.forEachIndexed { i, goi ->
-                val nut = MaterialRadioButton(this).apply {
-                    id = View.generateViewId()
-                    text = "${goi.ten} — ${DinhDang.gia(goi.phi)}"
-                    textSize = 15f
-                    setPadding(8, 16, 8, 16)
-                    setOnClickListener {
-                        goiChon = goi
-                        b.btnThanhToan.text = "Thanh toán ${DinhDang.gia(goi.phi)}"
+            lifecycleScope.launch {
+                val tk = dayTinRepo.layTaiKhoan()
+                if (!tk.daCauHinh) {
+                    BangGiaoDich.baoLoi(this@TinCuaToiActivity, "Quản trị viên chưa cấu hình tài khoản nhận tiền, hãy thử lại sau.")
+                    return@launch
+                }
+                val bang = BottomSheetDialog(this@TinCuaToiActivity)
+                val b = BottomSheetDayTinBinding.inflate(layoutInflater)
+                bang.setContentView(b.root)
+                BanPhim.gan(bang.window)
+                bang.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                b.tvTenTin.text = tin.tieuDe
+
+                val noiDung = DayTinRepository.noiDungChuyenKhoan(tin.id)
+                datDong(b.dongNganHang, "Ngân hàng", tk.nganHang, null)
+                datDong(b.dongSoTaiKhoan, "Số tài khoản", tk.soTaiKhoan, tk.soTaiKhoan)
+                datDong(b.dongChuTaiKhoan, "Chủ tài khoản", tk.chuTaiKhoan, null)
+                datDong(b.dongNoiDung, "Nội dung", noiDung, noiDung)
+
+                var goiChon = HangSo.DS_GOI_DAY_TIN.first()
+                fun veGoi() {
+                    datDong(b.dongSoTien, "Số tiền", DinhDang.gia(goiChon.phi), goiChon.phi.toString())
+                    b.dongSoTien.tvGiaTri.setTextColor(ContextCompat.getColor(this@TinCuaToiActivity, R.color.gia))
+                    b.btnThanhToan.text = "Tôi đã chuyển khoản ${DinhDang.gia(goiChon.phi)}"
+                }
+                HangSo.DS_GOI_DAY_TIN.forEachIndexed { i, goi ->
+                    val nut = MaterialRadioButton(this@TinCuaToiActivity).apply {
+                        id = View.generateViewId()
+                        text = "${goi.ten} — ${DinhDang.gia(goi.phi)}"
+                        textSize = 15f
+                        setOnClickListener { goiChon = goi; veGoi() }
+                    }
+                    b.nhomGoi.addView(nut)
+                    if (i == 0) b.nhomGoi.check(nut.id)
+                }
+                veGoi()
+                b.btnHuy.setOnClickListener { bang.dismiss() }
+                b.btnThanhToan.setOnClickListener {
+                    b.btnThanhToan.isEnabled = false
+                    lifecycleScope.launch {
+                        try {
+                            dayTinRepo.guiYeuCau(tin.id, toiId, goiChon)
+                            bang.dismiss()
+                            AlertDialog.Builder(this@TinCuaToiActivity)
+                                .setTitle("Đã gửi yêu cầu")
+                                .setMessage("Quản trị viên sẽ kiểm tra khoản chuyển ${DinhDang.gia(goiChon.phi)} (ND: $noiDung). " +
+                                    "Khi xác nhận, tin được đẩy lên mục Nổi bật và bạn sẽ nhận thông báo.")
+                                .setPositiveButton("Đã hiểu", null)
+                                .show()
+                        } catch (e: IllegalStateException) {
+                            bang.dismiss()
+                            BangGiaoDich.baoLoi(this@TinCuaToiActivity, e.message)
+                        }
+                        taiDuLieu()
                     }
                 }
-                b.nhomGoi.addView(nut)
-                if (i == 0) b.nhomGoi.check(nut.id)
+                bang.show()
             }
-            b.btnThanhToan.text = "Thanh toán ${DinhDang.gia(goiChon.phi)}"
-            b.btnHuy.setOnClickListener { bang.dismiss() }
-            b.btnThanhToan.setOnClickListener {
-                lifecycleScope.launch {
-                    repo.dayTin(tin.id, goiChon.soNgay, goiChon.phi)
-                    bang.dismiss()
-                    thongBao("Đã đẩy tin ${goiChon.soNgay} ngày lên mục Nổi bật")
-                    taiDuLieu()
-                }
-            }
-            bang.show()
+        }
+    }
+
+    /** Một dòng thông tin chuyển khoản; giaTriSaoChep khác null thì hiện nút "Sao chép". */
+    private fun datDong(d: DongChuyenKhoanBinding, nhan: String, giaTri: String, giaTriSaoChep: String?) {
+        d.tvNhan.text = nhan
+        d.tvGiaTri.text = giaTri
+        d.btnSaoChep.visibility = if (giaTriSaoChep == null) View.GONE else View.VISIBLE
+        d.btnSaoChep.setOnClickListener {
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(nhan, giaTriSaoChep))
+            thongBao("Đã sao chép $nhan")
         }
     }
 

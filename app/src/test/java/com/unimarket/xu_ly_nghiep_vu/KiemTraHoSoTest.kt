@@ -2,6 +2,7 @@ package com.unimarket.xu_ly_nghiep_vu
 
 import com.unimarket.mo_hinh.NguoiDung
 import com.unimarket.tien_ich.DinhDang
+import com.unimarket.tien_ich.HangSo
 import com.unimarket.tien_ich.MaHoa
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,10 +34,23 @@ class KiemTraHoSoTest {
     }
 
     @Test
-    fun thanhPho_phaiThuocDanhSach() {
+    fun thanhPho_tuGo_itNhat2KyTu() {
         assertTrue(KiemTraHoSo.MUC_THANH_PHO in KiemTraHoSo.mucConThieu(hoSoDu.copy(thanhPho = "")))
-        assertTrue(KiemTraHoSo.MUC_THANH_PHO in KiemTraHoSo.mucConThieu(hoSoDu.copy(thanhPho = "Sao Hỏa")))
-        assertTrue(KiemTraHoSo.mucConThieu(hoSoDu.copy(thanhPho = "Đà Nẵng")).isEmpty())
+        assertTrue(KiemTraHoSo.MUC_THANH_PHO in KiemTraHoSo.mucConThieu(hoSoDu.copy(thanhPho = " . ")))
+        // Không bắt buộc nằm trong danh sách gợi ý
+        assertTrue(KiemTraHoSo.mucConThieu(hoSoDu.copy(thanhPho = "Bảo Lộc")).isEmpty())
+    }
+
+    @Test
+    fun chuanHoaThanhPho_theoGoiY() {
+        assertEquals("Hà Nội", HangSo.chuanHoaThanhPho("  ha   noi "))
+        assertEquals("Hà Nội", HangSo.chuanHoaThanhPho("TP. Hà Nội"))
+        assertEquals("TP.HCM", HangSo.chuanHoaThanhPho("Sài Gòn"))
+        assertEquals("TP.HCM", HangSo.chuanHoaThanhPho("hcm"))
+        assertEquals("Đà Lạt", HangSo.chuanHoaThanhPho("da lat"))
+        assertEquals("Bảo Lộc", HangSo.chuanHoaThanhPho("Bảo  Lộc"))   // ngoài gợi ý: giữ chữ người dùng gõ
+        assertTrue(HangSo.cungThanhPho("ha noi", "Hà Nội"))
+        assertFalse(HangSo.cungThanhPho("Hà Nội", "Hà Nam"))
     }
 
     @Test

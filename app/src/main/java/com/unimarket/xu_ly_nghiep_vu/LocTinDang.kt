@@ -45,7 +45,7 @@ object LocTinDang {
     }
 
     fun trongPhamVi(tin: TinDang, phamVi: PhamVi, thanhPho: String): Boolean = when (phamVi) {
-        PhamVi.THANH_PHO -> tin.thanhPho == thanhPho
+        PhamVi.THANH_PHO -> HangSo.cungThanhPho(tin.thanhPho, thanhPho)
         PhamVi.TOAN_QUOC -> true
     }
 

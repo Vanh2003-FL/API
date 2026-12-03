@@ -104,7 +104,7 @@ object GoiYGia {
         val heSoDich = HangSo.timTinhTrang(tinhTrang).heSo
 
         // Bước 3 – chọn phạm vi
-        val cungThanhPho = dsMau.filter { it.thanhPho == thanhPho }
+        val cungThanhPho = dsMau.filter { HangSo.cungThanhPho(it.thanhPho, thanhPho) }
         val (mauDung, phamVi) = when {
             cungThanhPho.size >= SO_MAU_TOI_THIEU_THANH_PHO -> cungThanhPho to PhamVi.THANH_PHO
             dsMau.size >= SO_MAU_TOI_THIEU -> dsMau to PhamVi.TOAN_QUOC

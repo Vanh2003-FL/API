@@ -9,13 +9,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.chip.Chip
 import com.unimarket.tien_ich.CanhLe
 import com.unimarket.R
 import com.unimarket.databinding.ActivityHoSoBinding
 import com.unimarket.du_lieu.repository.NguoiDungRepository
 import com.unimarket.mo_hinh.NguoiDung
 import com.unimarket.tien_ich.HangSo
+import com.unimarket.tien_ich.GoiYThanhPho
 import com.unimarket.tien_ich.LuuAnh
 import com.unimarket.xu_ly_nghiep_vu.KiemTraHoSo
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +75,8 @@ class HoSoActivity : AppCompatActivity() {
             chonAnh.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
 
-        taoChipThanhPho()
+        GoiYThanhPho.gan(binding.nhapThanhPho)
+        binding.nhapThanhPho.doAfterTextChanged { binding.oThanhPho.error = null }
         // Người dùng gõ lại thì xoá dòng báo lỗi đỏ của ô đó
         binding.nhapHoTen.doAfterTextChanged { binding.oHoTen.error = null }
         binding.nhapSoDienThoai.doAfterTextChanged { binding.oSoDienThoai.error = null }
@@ -103,31 +104,8 @@ class HoSoActivity : AppCompatActivity() {
         binding.nhapHoTen.setText(nd.hoTen)
         binding.nhapSoDienThoai.setText(nd.soDienThoai)
         binding.cbZalo.isChecked = nd.zaloCungSo
-        for (i in 0 until binding.nhomThanhPho.childCount) {
-            val chip = binding.nhomThanhPho.getChildAt(i) as Chip
-            chip.isChecked = chip.text == nd.thanhPho
-        }
+        binding.nhapThanhPho.setText(nd.thanhPho, false) // false: không bật danh sách gợi ý khi điền sẵn
         if (!nd.anhDaiDien.isNullOrBlank()) hienAnhDaiDien(nd.anhDaiDien)
-    }
-
-    private fun taoChipThanhPho() {
-        for (tp in HangSo.DS_THANH_PHO) {
-            val chip = Chip(this).apply {
-                id = View.generateViewId()
-                text = tp
-                isCheckable = true
-            }
-            binding.nhomThanhPho.addView(chip)
-        }
-        binding.nhomThanhPho.setOnCheckedStateChangeListener { _, _ ->
-            binding.tvNhanThanhPho.setTextColor(ContextCompat.getColor(this, R.color.chu))
-            binding.tvNhanThanhPho.text = "Thành phố *"
-        }
-    }
-
-    private fun thanhPhoDangChon(): String {
-        val chip = binding.nhomThanhPho.findViewById<Chip>(binding.nhomThanhPho.checkedChipId)
-        return chip?.text?.toString() ?: ""
     }
 
     private fun hienAnhDaiDien(duongDan: String) {
@@ -159,7 +137,7 @@ class HoSoActivity : AppCompatActivity() {
             hoTen = hoTen,
             soDienThoai = sdt,
             zaloCungSo = binding.cbZalo.isChecked,
-            thanhPho = thanhPhoDangChon(),
+            thanhPho = HangSo.chuanHoaThanhPho(binding.nhapThanhPho.text.toString()),
             anhDaiDien = anhMoi ?: goc.anhDaiDien
         )
 
@@ -195,9 +173,6 @@ class HoSoActivity : AppCompatActivity() {
     private fun danhDauMucThieu(thieu: List<String>) {
         if (KiemTraHoSo.MUC_HO_TEN in thieu) binding.oHoTen.error = "Cần nhập họ và tên"
         if (KiemTraHoSo.MUC_SO_DIEN_THOAI in thieu) binding.oSoDienThoai.error = "Cần số điện thoại 10 số, bắt đầu bằng 0"
-        if (KiemTraHoSo.MUC_THANH_PHO in thieu) {
-            binding.tvNhanThanhPho.setTextColor(ContextCompat.getColor(this, R.color.loi))
-            binding.tvNhanThanhPho.text = "Thành phố * (chưa chọn)"
-        }
+        if (KiemTraHoSo.MUC_THANH_PHO in thieu) binding.oThanhPho.error = "Nhập thành phố bạn đang ở"
     }
 }

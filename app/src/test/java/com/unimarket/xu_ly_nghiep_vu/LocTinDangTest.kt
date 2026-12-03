@@ -52,6 +52,8 @@ class LocTinDangTest {
         val goc = DieuKien(thanhPho = "Hà Nội")
         assertEquals(setOf(1L, 2L, 3L, 4L), ids(goc.copy(phamVi = PhamVi.THANH_PHO)).toSet())
         assertEquals(5, ids(goc.copy(phamVi = PhamVi.TOAN_QUOC)).size)
+        // Người dùng gõ "ha noi" vẫn ra đúng tin ở "Hà Nội"
+        assertEquals(setOf(1L, 2L, 3L, 4L), ids(DieuKien(thanhPho = "ha noi", phamVi = PhamVi.THANH_PHO)).toSet())
     }
 
     @Test

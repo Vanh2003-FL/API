@@ -17,6 +17,7 @@ import com.unimarket.databinding.ActivityQuanTriBinding
 import com.unimarket.databinding.ChipLocBinding
 import com.unimarket.databinding.HangMenuBinding
 import com.unimarket.databinding.ItemKpiBinding
+import com.unimarket.du_lieu.repository.DayTinRepository
 import com.unimarket.du_lieu.repository.QuanTriRepository
 import com.unimarket.tien_ich.CanhLe
 import com.unimarket.tien_ich.DinhDang
@@ -79,7 +80,7 @@ class QuanTriActivity : AppCompatActivity() {
         datHang(binding.hangDanhMuc, R.drawable.ic_grid, "Danh mục", "Thêm, sửa, ẩn danh mục con · tỷ lệ khấu hao") {
             startActivity(Intent(this, QuanLyDanhMucActivity::class.java))
         }
-        datHang(binding.hangDuLieu, R.drawable.ic_list, "Xem dữ liệu & xuất file", "Xem 9 bảng SQLite, xuất CSV / file .db") {
+        datHang(binding.hangDuLieu, R.drawable.ic_list, "Xem dữ liệu & xuất file", "Xem 11 bảng SQLite, xuất CSV / file .db") {
             startActivity(Intent(this, XemDuLieuActivity::class.java))
         }
 
@@ -131,6 +132,16 @@ class QuanTriActivity : AppCompatActivity() {
             }
             binding.hangKiemDuyet.tvPhu.setTextColor(
                 ContextCompat.getColor(this@QuanTriActivity, if (choXuLy > 0) R.color.loi else R.color.chu_phu)
+            )
+
+            // Thanh toán đẩy tin chờ xác nhận
+            val choDayTin = DayTinRepository(this@QuanTriActivity).demChoXacNhan()
+            datHang(binding.hangDayTin, R.drawable.ic_rocket, "Thanh toán đẩy tin",
+                if (choDayTin == 0) "Không có yêu cầu chờ · sửa tài khoản nhận tiền" else "$choDayTin yêu cầu chờ xác nhận chuyển khoản") {
+                startActivity(Intent(this@QuanTriActivity, DuyetDayTinActivity::class.java))
+            }
+            binding.hangDayTin.tvPhu.setTextColor(
+                ContextCompat.getColor(this@QuanTriActivity, if (choDayTin > 0) R.color.gia else R.color.chu_phu)
             )
         }
     }

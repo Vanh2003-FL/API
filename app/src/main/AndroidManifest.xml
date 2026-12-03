@@ -59,6 +59,7 @@
         <!-- Quản trị: thống kê KPI, kiểm duyệt, người dùng, danh mục, xem / xuất dữ liệu -->
         <activity android:name=".man_hinh.quan_tri.QuanTriActivity" />
         <activity android:name=".man_hinh.quan_tri.KiemDuyetActivity" />
+        <activity android:name=".man_hinh.quan_tri.DuyetDayTinActivity" />
         <activity
             android:name=".man_hinh.quan_tri.QuanLyNguoiDungActivity"
             android:windowSoftInputMode="adjustResize" />
