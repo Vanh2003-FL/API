@@ -46,10 +46,12 @@ object ThongBaoHeThong {
 
     /** Tạo kênh thông báo (bắt buộc từ Android 8). Gọi một lần khi app khởi động. */
     fun taoKenh(context: Context) {
-        val kenh = NotificationChannel(KENH, "Giao dịch và lịch hẹn", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Có người muốn mua, chốt hẹn, nhắc hẹn trước 1 giờ, tin sắp hết hạn"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val kenh = NotificationChannel(KENH, "Giao dịch và lịch hẹn", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Có người muốn mua, chốt hẹn, nhắc hẹn trước 1 giờ, tin sắp hết hạn"
+            }
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(kenh)
         }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(kenh)
     }
 
     /** Chạy tác vụ tự động rồi hiện thông báo mới. Gọi khi mở màn hình, sau thao tác giao dịch và khi báo thức reo. */

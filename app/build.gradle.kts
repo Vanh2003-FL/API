@@ -11,10 +11,13 @@ android {
 
     defaultConfig {
         applicationId = "com.unimarket"
-        minSdk = 29          // Android 10 trở lên
+        minSdk = 23          // Android 6.0 trở lên để chạy được trên Oppo CPH1701
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        vectorDrawables {
+            useSupportLibrary = true
+        }
     }
 
     buildTypes {
