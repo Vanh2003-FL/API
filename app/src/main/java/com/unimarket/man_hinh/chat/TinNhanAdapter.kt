@@ -84,7 +84,7 @@ class TinNhanAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
         val chiTiet = mutableListOf<String>()
         if (phan.size > 1) chiTiet += phan[1].replaceFirstChar { it.uppercase() }
-        if (tn.diaDiem != null && tn.thoiGianHen != null) chiTiet += "${tn.diaDiem} · ${DinhDang.gioHen(tn.thoiGianHen)}"
+        if (tn.thoiGianHen != null) chiTiet += "Hẹn lúc ${DinhDang.gioHen(tn.thoiGianHen)}"
         b.tvChiTiet.text = chiTiet.joinToString("\n")
         b.tvChiTiet.visibility = if (chiTiet.isEmpty()) View.GONE else View.VISIBLE
         b.tvGio.text = DinhDang.gioNgan(tn.thoiGian)

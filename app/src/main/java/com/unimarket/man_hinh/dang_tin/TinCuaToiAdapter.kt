@@ -64,7 +64,7 @@ class TinCuaToiAdapter(private val thaoTac: ThaoTac) : RecyclerView.Adapter<TinC
 
         b.tvTieuDe.text = tin.tieuDe
         b.tvGia.text = DinhDang.gia(tin.gia)
-        b.tvDiaDiem.text = "${tin.diemGiaoDich} · ${tin.maTruong}"
+        b.tvDiaDiem.text = tin.thanhPho
         b.tvSoLieu.text = when (tin.trangThai) {
             HangSo.TIN_DANG_BAN -> {
                 // Làm tròn lên: tin vừa đăng hiện "còn 30 ngày" chứ không phải 29

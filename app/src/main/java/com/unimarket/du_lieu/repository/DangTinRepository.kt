@@ -65,7 +65,6 @@ class DangTinRepository(context: Context) {
                 id = 0,
                 trangThai = HangSo.TIN_DANG_BAN,
                 tuKhoa = DinhDang.boDau("${tin.tieuDe} ${tin.moTa}"),
-                xacNhanDiaDiemLuc = bayGio,
                 ngayTao = bayGio,
                 ngayCapNhat = bayGio,
                 ngayHetHan = bayGio + HangSo.SO_NGAY_HIEN_TIN * HangSo.MOT_NGAY
@@ -76,7 +75,7 @@ class DangTinRepository(context: Context) {
                 nguoiNhanId = tin.nguoiBanId,
                 loai = "DA_DANG",
                 tieuDe = "Tin đã đăng",
-                noiDung = "“${tin.tieuDe}” · Địa điểm giao dịch: ${tin.diemGiaoDich}, ${tin.maTruong}",
+                noiDung = "“${tin.tieuDe}” · ${tin.thanhPho}. Khi có người đặt mua, hai bên tự nhắn nơi gặp trong phòng chat.",
                 loaiLienKet = "TIN_CUA_TOI",
                 lienKetId = id,
                 daDay = true // người bán vừa tự đăng, chỉ cần lưu vào trung tâm thông báo
@@ -85,7 +84,7 @@ class DangTinRepository(context: Context) {
         id
     }
 
-    /** Sửa tin: giữ nguyên lượt xem, báo cáo, hạn đăng...; địa điểm đã được xác nhận lại. */
+    /** Sửa tin: giữ nguyên lượt xem, báo cáo, hạn đăng... */
     suspend fun capNhatTin(tin: TinDang) {
         KiemTraTinDang.tuKhoaCam(tin.tieuDe, tin.moTa)?.let {
             error("Tin có nội dung không được phép (“$it”). Vui lòng sửa lại.")
@@ -94,7 +93,6 @@ class DangTinRepository(context: Context) {
         dao.capNhat(
             tin.copy(
                 tuKhoa = DinhDang.boDau("${tin.tieuDe} ${tin.moTa}"),
-                xacNhanDiaDiemLuc = bayGio,
                 ngayCapNhat = bayGio
             )
         )

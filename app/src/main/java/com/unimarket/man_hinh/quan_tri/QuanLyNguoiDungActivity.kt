@@ -57,7 +57,7 @@ class QuanLyNguoiDungActivity : AppCompatActivity() {
     private fun loc() {
         val tu = DinhDang.boDau(binding.nhapTim.text.toString().trim())
         ds = if (tu.isEmpty()) tatCa else tatCa.filter {
-            DinhDang.boDau("${it.nguoiDung.hoTen} ${it.nguoiDung.email} ${it.nguoiDung.maTruong}").contains(tu)
+            DinhDang.boDau("${it.nguoiDung.hoTen} ${it.nguoiDung.email} ${it.nguoiDung.thanhPho}").contains(tu)
         }
         adapter.notifyDataSetChanged()
         binding.trong.root.visibility = if (ds.isEmpty()) View.VISIBLE else View.GONE
@@ -104,7 +104,7 @@ class QuanLyNguoiDungActivity : AppCompatActivity() {
             val ctx = this@QuanLyNguoiDungActivity
             b.tvVietTat.text = DinhDang.vietTat(nd.hoTen)
             b.tvTen.text = nd.hoTen
-            b.tvPhu.text = nd.email + (if (nd.maTruong.isNotBlank()) " · ${nd.maTruong}" else "")
+            b.tvPhu.text = nd.email + (if (nd.thanhPho.isNotBlank()) " · ${nd.thanhPho}" else "")
             b.tvSoLieu.text = "${d.soTin} tin · ${d.soDaBan} đã bán" + if (d.soBiBaoCao > 0) " · ${d.soBiBaoCao} tin bị báo cáo" else ""
             val laQuanTri = nd.vaiTro == HangSo.VAI_TRO_QUAN_TRI
             val (nhan, mauChu, mauNen) = when {

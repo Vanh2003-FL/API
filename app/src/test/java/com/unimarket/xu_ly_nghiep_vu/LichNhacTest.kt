@@ -18,13 +18,12 @@ class LichNhacTest {
     private val NGAY = HangSo.MOT_NGAY
 
     private fun lich(trangThai: String, hen: Long, hetHan: Long = bayGio + NGAY, daNhac: Long? = null) = LichHen(
-        cuocTroChuyenId = 1, tinDangId = 1, nguoiMuaId = 2, nguoiBanId = 1, maTruong = "NEU", diaDiem = "Thư viện",
-        thoiGianHen = hen, trangThai = trangThai, nguoiDeXuatId = 2, hetHanLuc = hetHan, daNhacLuc = daNhac
+        cuocTroChuyenId = 1, tinDangId = 1, nguoiMuaId = 2, nguoiBanId = 1, thoiGianHen = hen, trangThai = trangThai, nguoiDeXuatId = 2, hetHanLuc = hetHan, daNhacLuc = daNhac
     )
 
     private fun tin(hetHan: Long, daBao: Boolean = false, trangThai: String = HangSo.TIN_DANG_BAN) = TinDang(
         nguoiBanId = 1, tieuDe = "Quạt", danhMucCha = "DO_DUNG", danhMucCon = "GIA_DUNG", gia = 100_000,
-        tinhTrang = "TOT", maTruong = "NEU", thanhPho = "Hà Nội", diemGiaoDich = "Căng tin",
+        tinhTrang = "TOT", thanhPho = "Hà Nội",
         trangThai = trangThai, ngayHetHan = hetHan, daBaoSapHetHan = daBao
     )
 

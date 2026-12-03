@@ -8,11 +8,11 @@ import com.unimarket.tien_ich.HangSo
  * Lọc, tìm kiếm và sắp xếp tin đăng (dùng chung cho Trang chủ, Tìm kiếm, Danh mục).
  * - Tìm không dấu: gõ "kinh te vi mo" vẫn ra "Kinh tế vi mô".
  * - Mọi từ khoá đều phải xuất hiện (tìm "casio 580" chỉ ra máy Casio FX-580).
- * - Phạm vi: Trường tôi / Thành phố của tôi / Toàn quốc.
+ * - Phạm vi: Thành phố của tôi / Toàn quốc.
  */
 object LocTinDang {
 
-    enum class PhamVi { TRUONG, THANH_PHO, TOAN_QUOC }
+    enum class PhamVi { THANH_PHO, TOAN_QUOC }
 
     enum class SapXep(val ten: String) {
         MOI_NHAT("Mới nhất"),
@@ -32,7 +32,6 @@ object LocTinDang {
     data class DieuKien(
         val tuKhoa: String = "",
         val phamVi: PhamVi = PhamVi.TOAN_QUOC,
-        val maTruong: String = "",          // trường của người đang xem
         val thanhPho: String = "",          // thành phố của người đang xem
         val danhMucCha: String? = null,
         val danhMucCon: String? = null,
@@ -45,8 +44,7 @@ object LocTinDang {
             (if (danhMucCha != null) 1 else 0) + (if (giaToiDa != null) 1 else 0) + (if (tinhTrang.isNotEmpty()) 1 else 0)
     }
 
-    fun trongPhamVi(tin: TinDang, phamVi: PhamVi, maTruong: String, thanhPho: String): Boolean = when (phamVi) {
-        PhamVi.TRUONG -> tin.maTruong == maTruong
+    fun trongPhamVi(tin: TinDang, phamVi: PhamVi, thanhPho: String): Boolean = when (phamVi) {
         PhamVi.THANH_PHO -> tin.thanhPho == thanhPho
         PhamVi.TOAN_QUOC -> true
     }
@@ -62,7 +60,7 @@ object LocTinDang {
 
     fun loc(ds: List<TinDang>, dk: DieuKien): List<TinDang> {
         val ketQua = ds.filter { tin ->
-            trongPhamVi(tin, dk.phamVi, dk.maTruong, dk.thanhPho) &&
+            trongPhamVi(tin, dk.phamVi, dk.thanhPho) &&
                 khopTuKhoa(tin, dk.tuKhoa) &&
                 (dk.danhMucCha == null || tin.danhMucCha == dk.danhMucCha) &&
                 (dk.danhMucCon == null || tin.danhMucCon == dk.danhMucCon) &&

@@ -59,7 +59,7 @@ class TaiKhoanFragment : Fragment() {
         datHang(binding.hangDaLuu, R.drawable.ic_heart, "Đã lưu", "0 tin") {
             startActivity(Intent(requireContext(), DaLuuActivity::class.java))
         }
-        datHang(binding.hangHoSo, R.drawable.ic_edit, "Hồ sơ", "Họ tên, SĐT, trường, điểm giao dịch") {
+        datHang(binding.hangHoSo, R.drawable.ic_edit, "Hồ sơ", "Họ tên, SĐT, thành phố") {
             startActivity(Intent(requireContext(), HoSoActivity::class.java))
         }
         datHang(binding.hangQuanTri, R.drawable.ic_chart, "Quản trị", "Thống kê, biểu đồ, kiểm duyệt, xem dữ liệu") {
@@ -103,8 +103,8 @@ class TaiKhoanFragment : Fragment() {
 
     private fun hienThongTin(nd: NguoiDung) {
         binding.tvHoTen.text = nd.hoTen
-        val truong = HangSo.timTruong(nd.maTruong)
-        binding.tvTruong.text = if (truong == null) "Chưa chọn trường" else "${truong.ten} · ${truong.thanhPho}"
+        // Dưới tên chỉ hiện thành phố (hồ sơ không còn trường học)
+        binding.tvTruong.text = nd.thanhPho.ifBlank { "Chưa chọn thành phố" }
 
         // Ảnh đại diện: có ảnh thì hiện ảnh, không thì hiện chữ viết tắt
         binding.tvVietTat.text = DinhDang.vietTat(nd.hoTen)
@@ -118,7 +118,7 @@ class TaiKhoanFragment : Fragment() {
             binding.tvTrangThaiHoSo.text = "Hồ sơ đầy đủ"
             binding.tvTrangThaiHoSo.setTextColor(ContextCompat.getColor(ctx, R.color.tren_chinh_nhat))
             binding.tvTrangThaiHoSo.backgroundTintList = ContextCompat.getColorStateList(ctx, R.color.chinh_nhat)
-            binding.hangHoSo.tvPhu.text = "Họ tên, SĐT, trường, điểm giao dịch"
+            binding.hangHoSo.tvPhu.text = "Họ tên, SĐT, thành phố"
         } else {
             binding.tvTrangThaiHoSo.text = "Hồ sơ thiếu ${thieu.size} mục"
             binding.tvTrangThaiHoSo.setTextColor(ContextCompat.getColor(ctx, R.color.loi))

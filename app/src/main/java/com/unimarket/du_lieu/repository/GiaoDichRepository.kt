@@ -128,14 +128,13 @@ class GiaoDichRepository(context: Context) {
 
     // ===================== ĐẶT MUA (UC-34) =====================
 
-    /** Người mua gửi yêu cầu mua kèm địa điểm, giờ hẹn. Trả về id phòng chat để mở ngay. */
-    suspend fun datMua(tinId: Long, nguoiMuaId: Long, diaDiem: String, thoiGianHen: Long, loiNhan: String): Long =
+    /** Người mua gửi yêu cầu mua kèm giờ hẹn (nơi gặp hai bên tự nhắn sau). Trả về id phòng chat để mở ngay. */
+    suspend fun datMua(tinId: Long, nguoiMuaId: Long, thoiGianHen: Long, loiNhan: String): Long =
         db.withTransaction {
             val bayGio = System.currentTimeMillis()
             val tin = tinDao.layTheoId(tinId) ?: error("Tin không còn tồn tại.")
             if (tin.nguoiBanId == nguoiMuaId) error("Bạn không thể đặt mua tin của chính mình.")
             if (!QuyTacLichHen.tinConNhanDatMua(tin)) error("Tin này không còn nhận đặt mua.")
-            QuyTacLichHen.loiDiaDiem(diaDiem)?.let { error(it) }
             QuyTacLichHen.loiGioHen(thoiGianHen, bayGio)?.let { error(it) }
 
             val cuocId = cuocDao.timPhong(tinId, nguoiMuaId)?.id
@@ -150,7 +149,7 @@ class GiaoDichRepository(context: Context) {
 
             val lich = LichHen(
                 cuocTroChuyenId = cuocId, tinDangId = tinId, nguoiMuaId = nguoiMuaId, nguoiBanId = tin.nguoiBanId,
-                maTruong = tin.maTruong, diaDiem = diaDiem.trim(), thoiGianHen = thoiGianHen, loiNhan = loiNhan.trim(),
+                thoiGianHen = thoiGianHen, loiNhan = loiNhan.trim(),
                 nguoiDeXuatId = nguoiMuaId, ngayTao = bayGio, hetHanLuc = bayGio + HangSo.MOT_NGAY
             )
             lichDao.them(lich)
@@ -177,7 +176,7 @@ class GiaoDichRepository(context: Context) {
 
     // ===================== XÁC NHẬN / ĐỔI / HUỶ (UC-35, UC-36) =====================
 
-    /** Bên còn lại chấp nhận đúng địa điểm và giờ mới nhất → lịch DA_CHOT, tin "Đang giao dịch". */
+    /** Bên còn lại chấp nhận đúng giờ hẹn mới nhất → lịch DA_CHOT, tin "Đang giao dịch". */
     suspend fun xacNhan(lichId: Long, nguoiDungId: Long) = db.withTransaction {
         val bayGio = System.currentTimeMillis()
         val lich = lichDao.layTheoId(lichId) ?: error("Không tìm thấy lịch hẹn.")
@@ -195,32 +194,31 @@ class GiaoDichRepository(context: Context) {
         if (tin.trangThai == HangSo.TIN_DANG_BAN) { // BR-36
             tinDao.capNhat(tin.copy(trangThai = HangSo.TIN_DANG_GIAO_DICH, ngayCapNhat = bayGio))
         }
-        ghiSuKien(lich.cuocTroChuyenId, nguoiDungId, HangSo.SK_CHOT_HEN, "xác nhận · lịch hẹn đã chốt", "Đã chốt hẹn · ${hen(lich)}", lich)
+        ghiSuKien(lich.cuocTroChuyenId, nguoiDungId, HangSo.SK_CHOT_HEN, "xác nhận · lịch hẹn đã chốt, hai bên nhắn nơi gặp cụ thể nhé", "Đã chốt hẹn · ${hen(lich)}", lich)
         for (nguoiNhan in listOf(lich.nguoiMuaId, lich.nguoiBanId)) {
             // Người vừa bấm xác nhận đã thấy ngay trên màn hình → không cần bật banner cho họ
             thongBao(nguoiNhan, "CHOT_HEN", "Đã chốt hẹn", "${hen(lich)} · “${tin.tieuDe}”", lich.cuocTroChuyenId, daDay = nguoiNhan == nguoiDungId)
         }
     }
 
-    /** Một bên đề xuất địa điểm/giờ khác → chờ bên kia xác nhận lại (BR-35). */
-    suspend fun doiHen(lichId: Long, nguoiDungId: Long, diaDiem: String, thoiGianHen: Long) = db.withTransaction {
+    /** Một bên đề xuất giờ hẹn khác → chờ bên kia xác nhận lại (BR-35). */
+    suspend fun doiHen(lichId: Long, nguoiDungId: Long, thoiGianHen: Long) = db.withTransaction {
         val bayGio = System.currentTimeMillis()
         val lich = lichDao.layTheoId(lichId) ?: error("Không tìm thấy lịch hẹn.")
         if (lich.trangThai != HangSo.LICH_CHO_XAC_NHAN) error("Chỉ đổi được lịch hẹn đang chờ xác nhận.")
         if (nguoiDungId != lich.nguoiMuaId && nguoiDungId != lich.nguoiBanId) error("Bạn không thuộc lịch hẹn này.")
-        QuyTacLichHen.loiDiaDiem(diaDiem)?.let { error(it) }
         QuyTacLichHen.loiGioHen(thoiGianHen, bayGio)?.let { error(it) }
 
         val moi = lich.copy(
-            diaDiem = diaDiem.trim(), thoiGianHen = thoiGianHen,
+            thoiGianHen = thoiGianHen,
             nguoiDeXuatId = nguoiDungId, hetHanLuc = bayGio + HangSo.MOT_NGAY
         )
         lichDao.capNhat(moi)
-        ghiSuKien(lich.cuocTroChuyenId, nguoiDungId, HangSo.SK_DOI_HEN, "đề xuất đổi địa điểm/giờ", "Đề xuất đổi · ${hen(moi)}", moi)
+        ghiSuKien(lich.cuocTroChuyenId, nguoiDungId, HangSo.SK_DOI_HEN, "đề xuất giờ hẹn khác", "Đề xuất giờ khác · ${hen(moi)}", moi)
         val nguoiDoi = ndDao.layTheoId(nguoiDungId)
         val vaiTro = if (nguoiDungId == lich.nguoiBanId) "Người bán" else "Người mua"
-        thongBao(QuyTacLichHen.nguoiPhaiXacNhan(moi), "DOI_HEN", "Đề xuất đổi địa điểm",
-            "$vaiTro ${nguoiDoi?.hoTen} đề xuất đổi sang ${hen(moi)}. Bạn đồng ý không?", lich.cuocTroChuyenId)
+        thongBao(QuyTacLichHen.nguoiPhaiXacNhan(moi), "DOI_HEN", "Đề xuất giờ hẹn khác",
+            "$vaiTro ${nguoiDoi?.hoTen} đề xuất ${hen(moi)}. Bạn đồng ý không?", lich.cuocTroChuyenId)
     }
 
     /**
@@ -307,7 +305,7 @@ class GiaoDichRepository(context: Context) {
                 lichDao.them(
                     LichHen(
                         cuocTroChuyenId = cuocId, tinDangId = tinId, nguoiMuaId = nguoiMuaId, nguoiBanId = nguoiBanId,
-                        maTruong = tin.maTruong, diaDiem = tin.diemGiaoDich, thoiGianHen = bayGio,
+                        thoiGianHen = bayGio,
                         trangThai = HangSo.LICH_HOAN_TAT, nguoiDeXuatId = nguoiBanId, ngayTao = bayGio, ngayChot = bayGio
                     )
                 )
@@ -401,13 +399,14 @@ class GiaoDichRepository(context: Context) {
         val gio = DinhDang.gioHen(lich.thoiGianHen, bayGio)
         val nguoiMua = ndDao.layTheoId(lich.nguoiMuaId)?.hoTen
         val nguoiBan = ndDao.layTheoId(lich.nguoiBanId)?.hoTen
-        thongBao(lich.nguoiMuaId, "NHAC_HEN", "Nhắc hẹn", "Còn $conLai nữa: gặp $nguoiBan ở ${lich.diaDiem} lúc $gio.", lich.cuocTroChuyenId)
-        thongBao(lich.nguoiBanId, "NHAC_HEN", "Nhắc hẹn", "Còn $conLai nữa: gặp $nguoiMua ở ${lich.diaDiem} lúc $gio.", lich.cuocTroChuyenId)
+        thongBao(lich.nguoiMuaId, "NHAC_HEN", "Nhắc hẹn", "Còn $conLai nữa: gặp $nguoiBan lúc $gio, ở nơi hai bạn đã hẹn trong chat.", lich.cuocTroChuyenId)
+        thongBao(lich.nguoiBanId, "NHAC_HEN", "Nhắc hẹn", "Còn $conLai nữa: gặp $nguoiMua lúc $gio, ở nơi hai bạn đã hẹn trong chat.", lich.cuocTroChuyenId)
     }
 
     // ===================== HÀM PHỤ =====================
 
-    private fun hen(lich: LichHen) = "${lich.diaDiem}, ${DinhDang.gioHen(lich.thoiGianHen)}"
+    /** Mô tả ngắn một lịch hẹn: chỉ có giờ (nơi gặp hai bên tự nhắn trong chat). */
+    private fun hen(lich: LichHen) = "hẹn lúc ${DinhDang.gioHen(lich.thoiGianHen)}"
 
     /**
      * Ghi một tin nhắn và cập nhật phòng chat: dòng tin cuối, số chưa đọc của bên NHẬN, thời điểm hoạt động.
@@ -432,7 +431,7 @@ class GiaoDichRepository(context: Context) {
             cuocId,
             TinNhan(
                 cuocTroChuyenId = cuocId, nguoiGuiId = nguoiGuiId, loai = HangSo.TIN_NHAN_SU_KIEN, noiDung = cumTu,
-                suKien = suKien, diaDiem = lich?.diaDiem, thoiGianHen = lich?.thoiGianHen
+                suKien = suKien, thoiGianHen = lich?.thoiGianHen
             ),
             tomTat
         )

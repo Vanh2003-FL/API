@@ -33,8 +33,8 @@ import com.unimarket.xu_ly_nghiep_vu.LocTinDang.PhamVi
 import kotlinx.coroutines.launch
 
 /**
- * Tab Trang chủ: ô tìm kiếm, phạm vi xem (Trường tôi / Thành phố / Toàn quốc), 3 danh mục,
- * mục Nổi bật (tin được đẩy), Sách cho sinh viên trường tôi, và lưới Tin mới.
+ * Tab Trang chủ: ô tìm kiếm, phạm vi xem (Thành phố của tôi / Toàn quốc), 3 danh mục,
+ * mục Nổi bật (tin được đẩy), Sách trong phạm vi đang xem, và lưới Tin mới.
  */
 class TrangChuFragment : Fragment() {
 
@@ -71,7 +71,7 @@ class TrangChuFragment : Fragment() {
         }
         binding.oTimKiem.setOnClickListener { TimKiemActivity.mo(act, phamVi = phamViHienTai()) }
         binding.btnXemTatCaSach.setOnClickListener {
-            TimKiemActivity.mo(act, danhMucCha = HangSo.SACH, phamVi = PhamVi.TRUONG)
+            TimKiemActivity.mo(act, danhMucCha = HangSo.SACH, phamVi = phamViHienTai())
         }
 
         // 3 ô danh mục
@@ -96,7 +96,6 @@ class TrangChuFragment : Fragment() {
 
         binding.nhomPhamVi.setOnCheckedStateChangeListener { _, ids ->
             phamVi = when (ids.firstOrNull()) {
-                R.id.chipTruong -> PhamVi.TRUONG
                 R.id.chipThanhPho -> PhamVi.THANH_PHO
                 else -> PhamVi.TOAN_QUOC
             }
@@ -140,20 +139,18 @@ class TrangChuFragment : Fragment() {
         }
     }
 
-    /** Khách hoặc chưa chọn trường thì chỉ xem được Toàn quốc. */
+    /** Khách hoặc chưa chọn thành phố thì chỉ xem được Toàn quốc. */
     private fun datChipPhamVi(nd: NguoiDung?) {
-        val truong = HangSo.timTruong(nd?.maTruong)
-        binding.chipTruong.visibility = if (truong == null) View.GONE else View.VISIBLE
-        binding.chipThanhPho.visibility = if (truong == null) View.GONE else View.VISIBLE
-        binding.chipThanhPho.text = truong?.thanhPho ?: ""
+        val thanhPho = nd?.thanhPho?.takeIf { HangSo.laThanhPho(it) }
+        binding.chipThanhPho.visibility = if (thanhPho == null) View.GONE else View.VISIBLE
+        binding.chipThanhPho.text = thanhPho ?: ""
         binding.tvChao.text = when {
             nd == null -> "Bạn đang xem với tư cách khách"
-            truong == null -> "Xin chào, ${nd.hoTen}"
-            else -> "Xin chào, ${nd.hoTen} · ${truong.ma}, ${truong.thanhPho}"
+            thanhPho == null -> "Xin chào, ${nd.hoTen}"
+            else -> "Xin chào, ${nd.hoTen} · $thanhPho"
         }
         val pv = phamViHienTai()
         val chip = when (pv) {
-            PhamVi.TRUONG -> R.id.chipTruong
             PhamVi.THANH_PHO -> R.id.chipThanhPho
             PhamVi.TOAN_QUOC -> R.id.chipToanQuoc
         }
@@ -162,9 +159,9 @@ class TrangChuFragment : Fragment() {
 
     /** Phạm vi đang dùng: mặc định là thành phố của người dùng (khách thì toàn quốc). */
     private fun phamViHienTai(): PhamVi {
-        val coTruong = HangSo.timTruong(nguoiDung?.maTruong) != null
-        val pv = phamVi ?: if (coTruong) PhamVi.THANH_PHO else PhamVi.TOAN_QUOC
-        return if (!coTruong) PhamVi.TOAN_QUOC else pv
+        val coThanhPho = HangSo.laThanhPho(nguoiDung?.thanhPho)
+        val pv = phamVi ?: if (coThanhPho) PhamVi.THANH_PHO else PhamVi.TOAN_QUOC
+        return if (!coThanhPho) PhamVi.TOAN_QUOC else pv
     }
 
     /** Lọc lại theo phạm vi và vẽ 3 mục. */
@@ -172,11 +169,9 @@ class TrangChuFragment : Fragment() {
         if (_binding == null) return
         val nd = nguoiDung
         val pv = phamViHienTai()
-        val maTruong = nd?.maTruong ?: ""
         val thanhPho = nd?.thanhPho ?: ""
-        val trongPhamVi = LocTinDang.loc(tatCa, LocTinDang.DieuKien(phamVi = pv, maTruong = maTruong, thanhPho = thanhPho))
+        val trongPhamVi = LocTinDang.loc(tatCa, LocTinDang.DieuKien(phamVi = pv, thanhPho = thanhPho))
         val noiDiaDanh = when (pv) {
-            PhamVi.TRUONG -> "ở $maTruong"
             PhamVi.THANH_PHO -> "ở $thanhPho"
             PhamVi.TOAN_QUOC -> "toàn quốc"
         }
@@ -186,10 +181,10 @@ class TrangChuFragment : Fragment() {
         binding.mucNoiBat.visibility = if (noiBat.isEmpty()) View.GONE else View.VISIBLE
         adapterNoiBat.capNhat(noiBat, daLuu)
 
-        // Sách cho sinh viên trường tôi
-        val sach = tatCa.filter { it.danhMucCha == HangSo.SACH && maTruong.isNotEmpty() && it.maTruong == maTruong }
+        // Sách trong phạm vi đang xem (thành phố tôi / toàn quốc)
+        val sach = trongPhamVi.filter { it.danhMucCha == HangSo.SACH }
         binding.mucSach.visibility = if (sach.isEmpty()) View.GONE else View.VISIBLE
-        binding.tvTieuDeSach.text = "Sách cho sinh viên $maTruong"
+        binding.tvTieuDeSach.text = "Sách $noiDiaDanh"
         adapterSach.capNhat(sach, daLuu)
 
         // Tin mới

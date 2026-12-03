@@ -21,14 +21,13 @@ class ThongKeTest {
         giaBan: Long? = null, banTruocNgay: Int? = null, giaGoiY: Long? = null, giaGoc: Long? = null, doanhThu: Long = 0
     ) = TinDang(
         id = id, nguoiBanId = 1, tieuDe = "Tin $id", danhMucCha = "SACH", danhMucCon = "GIAO_TRINH", gia = gia,
-        tinhTrang = "TOT", maTruong = "NEU", thanhPho = "Hà Nội", diemGiaoDich = "Thư viện", trangThai = trangThai,
+        tinhTrang = "TOT", thanhPho = "Hà Nội", trangThai = trangThai,
         giaBan = giaBan, ngayBan = banTruocNgay?.let { bayGio - it * NGAY }, giaGoiY = giaGoiY, giaGoc = giaGoc,
         doanhThuDayTin = doanhThu, ngayTao = bayGio - truocNgay * NGAY
     )
 
     private fun lich(id: Long, truocNgay: Int, trangThai: String, daChot: Boolean) = LichHen(
-        id = id, cuocTroChuyenId = 1, tinDangId = 1, nguoiMuaId = 2, nguoiBanId = 1, maTruong = "NEU", diaDiem = "Thư viện",
-        thoiGianHen = bayGio, trangThai = trangThai, nguoiDeXuatId = 2, ngayTao = bayGio - truocNgay * NGAY,
+        id = id, cuocTroChuyenId = 1, tinDangId = 1, nguoiMuaId = 2, nguoiBanId = 1, thoiGianHen = bayGio, trangThai = trangThai, nguoiDeXuatId = 2, ngayTao = bayGio - truocNgay * NGAY,
         ngayChot = if (daChot) bayGio - truocNgay * NGAY + 1000 else null
     )
 

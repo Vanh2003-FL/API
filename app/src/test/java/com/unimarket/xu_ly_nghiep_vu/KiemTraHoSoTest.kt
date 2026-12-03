@@ -15,7 +15,7 @@ class KiemTraHoSoTest {
 
     private val hoSoDu = NguoiDung(
         email = "lan@unimarket.vn", matKhauMaHoa = "x", hoTen = "Nguyễn Thị Lan",
-        soDienThoai = "0912345678", maTruong = "NEU", thanhPho = "Hà Nội", diemGiaoDich = "Thư viện"
+        soDienThoai = "0912345678", thanhPho = "Hà Nội"
     )
 
     @Test
@@ -24,18 +24,19 @@ class KiemTraHoSoTest {
     }
 
     @Test
-    fun taiKhoanMoi_thieuBaMuc() {
+    fun taiKhoanMoi_thieuSdtVaThanhPho() {
         val moi = NguoiDung(email = "vy@unimarket.vn", matKhauMaHoa = "x", hoTen = "Đinh Khánh Vy")
         assertEquals(
-            listOf(KiemTraHoSo.MUC_SO_DIEN_THOAI, KiemTraHoSo.MUC_TRUONG, KiemTraHoSo.MUC_DIEM_GIAO_DICH),
+            listOf(KiemTraHoSo.MUC_SO_DIEN_THOAI, KiemTraHoSo.MUC_THANH_PHO),
             KiemTraHoSo.mucConThieu(moi)
         )
     }
 
     @Test
-    fun diemKhac_canGhiChuToiThieu10KyTu() {
-        assertTrue(KiemTraHoSo.MUC_DIEM_GIAO_DICH in KiemTraHoSo.mucConThieu(hoSoDu.copy(diemGiaoDich = "Khác", ghiChuDiem = "KTX")))
-        assertTrue(KiemTraHoSo.mucConThieu(hoSoDu.copy(diemGiaoDich = "Khác", ghiChuDiem = "Sảnh KTX khu B")).isEmpty())
+    fun thanhPho_phaiThuocDanhSach() {
+        assertTrue(KiemTraHoSo.MUC_THANH_PHO in KiemTraHoSo.mucConThieu(hoSoDu.copy(thanhPho = "")))
+        assertTrue(KiemTraHoSo.MUC_THANH_PHO in KiemTraHoSo.mucConThieu(hoSoDu.copy(thanhPho = "Sao Hỏa")))
+        assertTrue(KiemTraHoSo.mucConThieu(hoSoDu.copy(thanhPho = "Đà Nẵng")).isEmpty())
     }
 
     @Test

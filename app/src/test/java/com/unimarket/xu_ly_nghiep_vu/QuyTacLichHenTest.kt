@@ -25,12 +25,12 @@ class QuyTacLichHenTest {
 
     private val tin = TinDang(
         id = 10, nguoiBanId = NGUOI_BAN, tieuDe = "Giáo trình Kinh tế vi mô", danhMucCha = "SACH", danhMucCon = "GIAO_TRINH",
-        gia = 45_000, tinhTrang = "TOT", maTruong = "NEU", thanhPho = "Hà Nội", diemGiaoDich = "Cổng chính"
+        gia = 45_000, tinhTrang = "TOT", thanhPho = "Hà Nội"
     )
 
     private fun lich(trangThai: String = HangSo.LICH_CHO_XAC_NHAN, deXuat: Long = NGUOI_MUA) = LichHen(
-        id = 5, cuocTroChuyenId = 3, tinDangId = 10, nguoiMuaId = NGUOI_MUA, nguoiBanId = NGUOI_BAN, maTruong = "NEU",
-        diaDiem = "Thư viện", thoiGianHen = bayGio + 3 * HangSo.MOT_GIO, trangThai = trangThai, nguoiDeXuatId = deXuat
+        id = 5, cuocTroChuyenId = 3, tinDangId = 10, nguoiMuaId = NGUOI_MUA, nguoiBanId = NGUOI_BAN,
+        thoiGianHen = bayGio + 3 * HangSo.MOT_GIO, trangThai = trangThai, nguoiDeXuatId = deXuat
     )
 
     // ---------- BR-37: giờ hẹn ----------
@@ -45,15 +45,6 @@ class QuyTacLichHenTest {
     fun gioHen_khongQua7Ngay() {
         assertNull(QuyTacLichHen.loiGioHen(bayGio + 7 * HangSo.MOT_NGAY, bayGio))
         assertNotNull(QuyTacLichHen.loiGioHen(bayGio + 7 * HangSo.MOT_NGAY + HangSo.MOT_PHUT, bayGio))
-    }
-
-    // ---------- BR-34: địa điểm ----------
-    @Test
-    fun diaDiem_coSanHoacTuNhapDu10KyTu() {
-        assertNull(QuyTacLichHen.loiDiaDiem("Thư viện"))
-        assertNotNull(QuyTacLichHen.loiDiaDiem(""))
-        assertNotNull(QuyTacLichHen.loiDiaDiem("KTX B"))
-        assertNull(QuyTacLichHen.loiDiaDiem("Ghế đá trước nhà A2"))
     }
 
     // ---------- Gợi ý giờ ----------
@@ -121,6 +112,9 @@ class QuyTacLichHenTest {
     fun ghim_daChot_nguoiBanCoNutDaBan() {
         assertEquals(listOf(Nut.HUY_HEN), ghim(lich(HangSo.LICH_DA_CHOT), true).dsNut)
         assertEquals(listOf(Nut.DA_BAN, Nut.HUY_HEN), ghim(lich(HangSo.LICH_DA_CHOT), false).dsNut)
+        // Lịch hẹn chỉ chốt giờ → thanh ghim nhắc hai bên tự nhắn nơi gặp
+        assertTrue(ghim(lich(HangSo.LICH_DA_CHOT), true).moTa.contains("nơi gặp"))
+        assertTrue(ghim(lich(HangSo.LICH_DA_CHOT), true).moTa.startsWith("Hẹn lúc 13:00 hôm nay"))
     }
 
     @Test

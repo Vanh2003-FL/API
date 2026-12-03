@@ -38,7 +38,8 @@ import com.unimarket.mo_hinh.YeuThich
     // v5 (Sprint 6): bảng danh_muc (quản trị viên quản lý danh mục con)
     // v6: dữ liệu mẫu mới (đồ điện tử kèm ảnh thật, bỏ tin sách) – tăng số phiên bản để máy đã cài tự nạp lại
     // v7: thêm ảnh chụp thật cho các tin Đồ dùng
-    version = 7,
+    // v8: bỏ trường học và điểm giao dịch (hồ sơ, tin, lịch hẹn chỉ còn thành phố + giờ hẹn)
+    version = 8,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

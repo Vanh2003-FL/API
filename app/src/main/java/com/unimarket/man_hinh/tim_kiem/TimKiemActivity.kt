@@ -110,12 +110,11 @@ class TimKiemActivity : AppCompatActivity() {
             nguoiDung = nd
             tatCa = repo.layDangHienThi()
             daLuu = if (nd == null) emptySet() else repo.layIdDaLuu(nd.id)
-            // Chưa có trường thì chỉ tìm được toàn quốc
-            val coTruong = HangSo.timTruong(nd?.maTruong) != null
+            // Chưa chọn thành phố thì chỉ tìm được toàn quốc
+            val coThanhPho = HangSo.laThanhPho(nd?.thanhPho)
             dk = dk.copy(
-                maTruong = nd?.maTruong ?: "",
                 thanhPho = nd?.thanhPho ?: "",
-                phamVi = if (coTruong) dk.phamVi else PhamVi.TOAN_QUOC
+                phamVi = if (coThanhPho) dk.phamVi else PhamVi.TOAN_QUOC
             )
             capNhatKetQua()
         }
@@ -158,7 +157,6 @@ class TimKiemActivity : AppCompatActivity() {
     }
 
     private fun tenPhamVi(pv: PhamVi): String = when (pv) {
-        PhamVi.TRUONG -> "Trường tôi"
         PhamVi.THANH_PHO -> dk.thanhPho.ifEmpty { "Thành phố" }
         PhamVi.TOAN_QUOC -> "Toàn quốc"
     }
@@ -168,8 +166,8 @@ class TimKiemActivity : AppCompatActivity() {
     }
 
     private fun chonPhamVi() {
-        val coTruong = HangSo.timTruong(nguoiDung?.maTruong) != null
-        val dsPhamVi = if (coTruong) PhamVi.entries else listOf(PhamVi.TOAN_QUOC)
+        val coThanhPho = HangSo.laThanhPho(nguoiDung?.thanhPho)
+        val dsPhamVi = if (coThanhPho) PhamVi.entries else listOf(PhamVi.TOAN_QUOC)
         val menu = PopupMenu(this, binding.chipPhamVi)
         dsPhamVi.forEachIndexed { i, pv -> menu.menu.add(0, i, i, tenPhamVi(pv)) }
         menu.setOnMenuItemClickListener {

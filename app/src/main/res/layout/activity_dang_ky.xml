@@ -29,7 +29,7 @@
                 style="@style/ChuPhu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Chỉ cần email để tạo tài khoản. Số điện thoại, trường và điểm giao dịch sẽ bổ sung ở bước sau, không cần chụp thẻ sinh viên." />
+                android:text="Chỉ cần email để tạo tài khoản. Số điện thoại và thành phố sẽ bổ sung ở bước sau, không cần chụp thẻ sinh viên." />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/oHoTen"

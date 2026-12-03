@@ -111,7 +111,7 @@ class GoiYGiaTest {
     fun chonMau_theoDoTuongDongTieuDe() {
         fun tin(id: Long, tieuDe: String, trangThai: String = "DANG_BAN", giaBan: Long? = null) = TinDang(
             id = id, nguoiBanId = 1, tieuDe = tieuDe, danhMucCha = "SACH", danhMucCon = "GIAO_TRINH", gia = 45_000,
-            tinhTrang = "TOT", maTruong = "NEU", thanhPho = "Hà Nội", diemGiaoDich = "Thư viện", trangThai = trangThai, giaBan = giaBan
+            tinhTrang = "TOT", thanhPho = "Hà Nội", trangThai = trangThai, giaBan = giaBan
         )
         val ds = listOf(
             tin(1, "Giáo trình Kinh tế vi mô – NEU"),

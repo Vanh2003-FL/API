@@ -15,6 +15,9 @@
     <color name="chinh_nhat">#C8E6C9</color>
     <color name="tren_chinh_nhat">#123D16</color>
 
+    <!-- Nền icon ứng dụng (lấy từ màu xanh đậm của logo) -->
+    <color name="nen_icon">#005A1D</color>
+
     <!-- Màu giá tiền (cam) -->
     <color name="gia">#D2600A</color>
     <color name="nen_gia">#FFF0E0</color>

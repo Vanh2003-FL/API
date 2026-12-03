@@ -8,7 +8,8 @@ import androidx.room.PrimaryKey
 /**
  * Bảng lich_hen: lịch hẹn giao dịch, gắn với một phòng chat.
  * Trạng thái: CHO_XAC_NHAN → DA_CHOT → HOAN_TAT, hoặc DA_HUY.
- * nguoiDeXuatId = người đưa ra địa điểm/giờ hiện tại; NGƯỜI CÒN LẠI mới được bấm xác nhận.
+ * Lịch hẹn chỉ chốt GIỜ GẶP; nơi gặp cụ thể hai bên tự nhắn với nhau trong phòng chat.
+ * nguoiDeXuatId = người đưa ra giờ hẹn hiện tại; NGƯỜI CÒN LẠI mới được bấm xác nhận.
  */
 @Entity(
     tableName = "lich_hen",
@@ -24,8 +25,6 @@ data class LichHen(
     val tinDangId: Long,
     val nguoiMuaId: Long,
     val nguoiBanId: Long,
-    val maTruong: String,
-    val diaDiem: String,
     val thoiGianHen: Long,
     val loiNhan: String = "",
     val trangThai: String = "CHO_XAC_NHAN",

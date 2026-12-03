@@ -13,10 +13,8 @@ import com.google.android.material.chip.Chip
 import com.unimarket.tien_ich.CanhLe
 import com.unimarket.R
 import com.unimarket.databinding.ActivityHoSoBinding
-import com.unimarket.databinding.HangLuaChonBinding
 import com.unimarket.du_lieu.repository.NguoiDungRepository
 import com.unimarket.mo_hinh.NguoiDung
-import com.unimarket.tien_ich.DinhDang
 import com.unimarket.tien_ich.HangSo
 import com.unimarket.tien_ich.LuuAnh
 import com.unimarket.xu_ly_nghiep_vu.KiemTraHoSo
@@ -25,7 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Màn Hồ sơ: sửa họ tên, số điện thoại, trường, điểm giao dịch quen thuộc, ảnh đại diện.
+ * Màn Hồ sơ: sửa họ tên, số điện thoại, thành phố, ảnh đại diện.
  * Nếu mở từ bảng "Bổ sung thông tin để tiếp tục" thì các mục thiếu được tô đỏ,
  * lưu đủ xong sẽ tự quay lại làm tiếp việc đang dở (đăng tin, đặt mua...).
  */
@@ -39,7 +37,6 @@ class HoSoActivity : AppCompatActivity() {
     private lateinit var binding: ActivityHoSoBinding
     private lateinit var repo: NguoiDungRepository
     private var nguoiDung: NguoiDung? = null
-    private var maTruongDaChon = ""
     private var anhMoi: String? = null
     private var tuCongChan = false
     private var daHoanTat = false
@@ -78,12 +75,10 @@ class HoSoActivity : AppCompatActivity() {
             chonAnh.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
 
-        taoChipDiemGiaoDich()
-        binding.nhapTimTruong.doAfterTextChanged { veDanhSachTruong() }
+        taoChipThanhPho()
         // Người dùng gõ lại thì xoá dòng báo lỗi đỏ của ô đó
         binding.nhapHoTen.doAfterTextChanged { binding.oHoTen.error = null }
         binding.nhapSoDienThoai.doAfterTextChanged { binding.oSoDienThoai.error = null }
-        binding.nhapGhiChuDiem.doAfterTextChanged { binding.oGhiChuDiem.error = null }
 
         lifecycleScope.launch {
             val nd = repo.layNguoiDangNhap()
@@ -108,63 +103,31 @@ class HoSoActivity : AppCompatActivity() {
         binding.nhapHoTen.setText(nd.hoTen)
         binding.nhapSoDienThoai.setText(nd.soDienThoai)
         binding.cbZalo.isChecked = nd.zaloCungSo
-        chonTruong(HangSo.timTruong(nd.maTruong))
-        for (i in 0 until binding.nhomDiem.childCount) {
-            val chip = binding.nhomDiem.getChildAt(i) as Chip
-            chip.isChecked = chip.text == nd.diemGiaoDich
+        for (i in 0 until binding.nhomThanhPho.childCount) {
+            val chip = binding.nhomThanhPho.getChildAt(i) as Chip
+            chip.isChecked = chip.text == nd.thanhPho
         }
-        binding.nhapGhiChuDiem.setText(nd.ghiChuDiem)
         if (!nd.anhDaiDien.isNullOrBlank()) hienAnhDaiDien(nd.anhDaiDien)
     }
 
-    private fun taoChipDiemGiaoDich() {
-        for (diem in HangSo.DIEM_GIAO_DICH + HangSo.DIEM_KHAC) {
+    private fun taoChipThanhPho() {
+        for (tp in HangSo.DS_THANH_PHO) {
             val chip = Chip(this).apply {
                 id = View.generateViewId()
-                text = diem
+                text = tp
                 isCheckable = true
             }
-            binding.nhomDiem.addView(chip)
+            binding.nhomThanhPho.addView(chip)
         }
-        binding.nhomDiem.setOnCheckedStateChangeListener { _, _ ->
-            val khac = diemDangChon() == HangSo.DIEM_KHAC
-            binding.oGhiChuDiem.visibility = if (khac) View.VISIBLE else View.GONE
-            binding.tvNhanDiem.setTextColor(ContextCompat.getColor(this, R.color.chu))
-            binding.tvNhanDiem.text = "Điểm giao dịch quen thuộc *"
+        binding.nhomThanhPho.setOnCheckedStateChangeListener { _, _ ->
+            binding.tvNhanThanhPho.setTextColor(ContextCompat.getColor(this, R.color.chu))
+            binding.tvNhanThanhPho.text = "Thành phố *"
         }
     }
 
-    private fun diemDangChon(): String {
-        val chip = binding.nhomDiem.findViewById<Chip>(binding.nhomDiem.checkedChipId)
+    private fun thanhPhoDangChon(): String {
+        val chip = binding.nhomThanhPho.findViewById<Chip>(binding.nhomThanhPho.checkedChipId)
         return chip?.text?.toString() ?: ""
-    }
-
-    /** Vẽ lại danh sách trường theo chữ đang gõ (tìm không dấu: "bach khoa" vẫn ra "Bách khoa"). */
-    private fun veDanhSachTruong() {
-        val tuKhoa = DinhDang.boDau(binding.nhapTimTruong.text.toString().trim())
-        val ketQua = HangSo.DS_TRUONG.filter { DinhDang.boDau(it.ten + " " + it.ma).contains(tuKhoa) }
-        binding.dsTruong.removeAllViews()
-        if (ketQua.isEmpty()) {
-            val hang = HangLuaChonBinding.inflate(layoutInflater, binding.dsTruong, true)
-            hang.tvTieuDe.text = "Không tìm thấy trường"
-            hang.tvPhu.text = "Thử gõ tên viết tắt, ví dụ NEU, HUST, FTU"
-            hang.iconChon.visibility = View.GONE
-            return
-        }
-        for (truong in ketQua) {
-            val hang = HangLuaChonBinding.inflate(layoutInflater, binding.dsTruong, true)
-            hang.tvTieuDe.text = truong.ten
-            hang.tvPhu.text = "${truong.ma} · ${truong.thanhPho}"
-            hang.iconChon.visibility = if (truong.ma == maTruongDaChon) View.VISIBLE else View.INVISIBLE
-            hang.root.setOnClickListener { chonTruong(truong) }
-        }
-    }
-
-    private fun chonTruong(truong: HangSo.Truong?) {
-        maTruongDaChon = truong?.ma ?: ""
-        binding.nhapThanhPho.setText(truong?.thanhPho ?: "")
-        binding.oTimTruong.error = null
-        binding.nhapTimTruong.setText(truong?.ten ?: "") // đổi chữ ô tìm → danh sách tự vẽ lại
     }
 
     private fun hienAnhDaiDien(duongDan: String) {
@@ -178,12 +141,9 @@ class HoSoActivity : AppCompatActivity() {
         val goc = nguoiDung ?: return
         binding.oHoTen.error = null
         binding.oSoDienThoai.error = null
-        binding.oGhiChuDiem.error = null
 
         val hoTen = binding.nhapHoTen.text.toString().trim()
         val sdt = binding.nhapSoDienThoai.text.toString().replace(" ", "")
-        val diem = diemDangChon()
-        val ghiChu = binding.nhapGhiChuDiem.text.toString().trim()
 
         // Kiểm tra những gì người dùng ĐÃ nhập có đúng định dạng không
         if (hoTen.length < 2) {
@@ -194,19 +154,12 @@ class HoSoActivity : AppCompatActivity() {
             binding.oSoDienThoai.error = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0"
             return
         }
-        if (diem == HangSo.DIEM_KHAC && ghiChu.length < 10) {
-            binding.oGhiChuDiem.error = "Mô tả nơi gặp tối thiểu 10 ký tự"
-            return
-        }
 
         val moi = goc.copy(
             hoTen = hoTen,
             soDienThoai = sdt,
             zaloCungSo = binding.cbZalo.isChecked,
-            maTruong = maTruongDaChon,
-            thanhPho = HangSo.timTruong(maTruongDaChon)?.thanhPho ?: "",
-            diemGiaoDich = diem,
-            ghiChuDiem = if (diem == HangSo.DIEM_KHAC) ghiChu else "",
+            thanhPho = thanhPhoDangChon(),
             anhDaiDien = anhMoi ?: goc.anhDaiDien
         )
 
@@ -242,10 +195,9 @@ class HoSoActivity : AppCompatActivity() {
     private fun danhDauMucThieu(thieu: List<String>) {
         if (KiemTraHoSo.MUC_HO_TEN in thieu) binding.oHoTen.error = "Cần nhập họ và tên"
         if (KiemTraHoSo.MUC_SO_DIEN_THOAI in thieu) binding.oSoDienThoai.error = "Cần số điện thoại 10 số, bắt đầu bằng 0"
-        if (KiemTraHoSo.MUC_TRUONG in thieu) binding.oTimTruong.error = "Chọn trường của bạn trong danh sách"
-        if (KiemTraHoSo.MUC_DIEM_GIAO_DICH in thieu) {
-            binding.tvNhanDiem.setTextColor(ContextCompat.getColor(this, R.color.loi))
-            binding.tvNhanDiem.text = "Điểm giao dịch quen thuộc * (chưa chọn)"
+        if (KiemTraHoSo.MUC_THANH_PHO in thieu) {
+            binding.tvNhanThanhPho.setTextColor(ContextCompat.getColor(this, R.color.loi))
+            binding.tvNhanThanhPho.text = "Thành phố * (chưa chọn)"
         }
     }
 }

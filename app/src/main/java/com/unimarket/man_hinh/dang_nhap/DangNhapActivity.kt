@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.chip.Chip
 import com.unimarket.tien_ich.CanhLe
 import com.unimarket.databinding.ActivityDangNhapBinding
 import com.unimarket.du_lieu.database.AppDatabase
@@ -57,19 +56,6 @@ class DangNhapActivity : AppCompatActivity() {
             startActivity(Intent(this, DangKyActivity::class.java))
         }
         binding.btnXemKhach.setOnClickListener { moManHinhChinh() }
-
-        // Tạo các nút "đăng nhập nhanh" từ danh sách tài khoản mẫu
-        for (tk in DuLieuMau.DS_DANG_NHAP_NHANH) {
-            val chip = Chip(this).apply {
-                text = tk.nhan
-                setOnClickListener {
-                    binding.nhapEmail.setText(tk.email)
-                    binding.nhapMatKhau.setText(DuLieuMau.MAT_KHAU_MAU)
-                    dangNhap(tk.email, DuLieuMau.MAT_KHAU_MAU)
-                }
-            }
-            binding.nhomDangNhapNhanh.addView(chip)
-        }
     }
 
     private fun dangNhap(email: String, matKhau: String) {
@@ -100,9 +86,6 @@ class DangNhapActivity : AppCompatActivity() {
         binding.btnDangNhap.isEnabled = batDuoc
         binding.btnDangKy.isEnabled = batDuoc
         binding.btnXemKhach.isEnabled = batDuoc
-        for (i in 0 until binding.nhomDangNhapNhanh.childCount) {
-            binding.nhomDangNhapNhanh.getChildAt(i).isEnabled = batDuoc
-        }
     }
 
     private fun moManHinhChinh() {

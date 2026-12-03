@@ -94,7 +94,7 @@ class PhongChatActivity : AppCompatActivity() {
         val doiPhuong = p.doiPhuong
         binding.thanhTieuDe.title = doiPhuong.hoTen
         binding.thanhTieuDe.subtitle = (if (p.laNguoiMua) "Người bán" else "Người mua") +
-            (if (doiPhuong.maTruong.isNotBlank()) " · ${doiPhuong.maTruong}" else "")
+            (if (doiPhuong.thanhPho.isNotBlank()) " · ${doiPhuong.thanhPho}" else "")
 
         // Thanh tin đăng
         val t = p.tin
@@ -179,20 +179,20 @@ class PhongChatActivity : AppCompatActivity() {
                 val canhBao = if (p.tin.trangThai == HangSo.TIN_DANG_GIAO_DICH)
                     "Người bán đã hẹn với người khác, yêu cầu của bạn sẽ xếp hàng." else null
                 BangGiaoDich.moBangHen(this, p.tin, null, canhBao) { kq ->
-                    chay("Đã gửi yêu cầu. Chờ người bán xác nhận địa điểm.") {
-                        repo.datMua(p.tin.id, nd.id, kq.diaDiem, kq.thoiGian, kq.loiNhan)
+                    chay("Đã gửi yêu cầu. Chờ người bán xác nhận giờ hẹn.") {
+                        repo.datMua(p.tin.id, nd.id, kq.thoiGian, kq.loiNhan)
                     }
                 }
             }
             Nut.MOI_DAT_MUA -> chay("Đã gửi lời mời đặt mua") { repo.moiDatMua(cuocId, nd.id) }
             Nut.XAC_NHAN, Nut.DONG_Y -> {
                 if (lich == null) return
-                chay("Đã chốt hẹn: ${lich.diaDiem}, ${DinhDang.gioHen(lich.thoiGianHen)}") { repo.xacNhan(lich.id, nd.id) }
+                chay("Đã chốt hẹn lúc ${DinhDang.gioHen(lich.thoiGianHen)}. Nhắn nơi gặp cụ thể nhé!") { repo.xacNhan(lich.id, nd.id) }
             }
             Nut.DOI, Nut.DE_XUAT_KHAC -> {
                 if (lich == null) return
                 BangGiaoDich.moBangHen(this, p.tin, lich, null) { kq ->
-                    chay("Đã gửi đề xuất mới, chờ bên kia đồng ý") { repo.doiHen(lich.id, nd.id, kq.diaDiem, kq.thoiGian) }
+                    chay("Đã gửi đề xuất mới, chờ bên kia đồng ý") { repo.doiHen(lich.id, nd.id, kq.thoiGian) }
                 }
             }
             Nut.TU_CHOI -> {

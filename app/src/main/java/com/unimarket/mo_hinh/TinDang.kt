@@ -33,12 +33,8 @@ data class TinDang(
     val tinhTrang: String,               // NHU_MOI / TOT / KHA / CU
     val thuocTinh: String = "",          // thông tin riêng, mỗi dòng "Tên: giá trị"
     val anh: String = "",                // đường dẫn ảnh, cách nhau bởi dấu ";" (rỗng = dùng icon)
-    val maTruong: String,
-    val thanhPho: String,
-    val diemGiaoDich: String,
-    val ghiChuDiaDiem: String = "",
+    val thanhPho: String,                // chỉ lưu thành phố; nơi gặp cụ thể hai bên tự nhắn trong phòng chat
     val coGiaoHang: Boolean = false,
-    val xacNhanDiaDiemLuc: Long? = null, // lúc người bán bấm "Xác nhận địa điểm"
     val trangThai: String = "DANG_BAN",
     // Kết quả gợi ý giá tại thời điểm đăng (để đánh giá độ chính xác thuật toán)
     val giaGoiY: Long? = null,

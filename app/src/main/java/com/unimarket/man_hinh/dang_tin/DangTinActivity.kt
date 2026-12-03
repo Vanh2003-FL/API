@@ -5,7 +5,6 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
-import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.PickVisualMediaRequest
@@ -15,12 +14,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.unimarket.R
 import com.unimarket.databinding.ActivityDangTinBinding
-import com.unimarket.databinding.BottomSheetXacNhanDiaDiemBinding
 import com.unimarket.databinding.ChipLocBinding
 import com.unimarket.databinding.HangMenuBinding
 import com.unimarket.databinding.OAnhBinding
@@ -47,7 +44,7 @@ import java.util.Calendar
  *   Bước 1 – Ảnh (1–6 ảnh, ảnh đầu là ảnh bìa)
  *   Bước 2 – Danh mục cha › danh mục con
  *   Bước 3 – Tiêu đề, tình trạng, thông tin riêng, GỢI Ý GIÁ, giá bán, mô tả, nơi giao dịch
- * → Xem trước (màn Chi tiết ở chế độ xem trước) → Xác nhận địa điểm → lưu vào bảng tin_dang.
+ * → Xem trước (màn Chi tiết ở chế độ xem trước) → bấm Đăng tin → lưu vào bảng tin_dang.
  */
 class DangTinActivity : AppCompatActivity() {
 
@@ -70,8 +67,7 @@ class DangTinActivity : AppCompatActivity() {
     private var maCon: String? = null
     private var chaDangMo: String? = null
     private var tinhTrang = "TOT"
-    private var maTruong = ""
-    private var diem = HangSo.DIEM_GIAO_DICH.first()
+    private var thanhPho = ""
     private var buoc = 1
     private var ketQuaGoiY = GoiYGia.KetQua()
     private var viecGoiY: Job? = null
@@ -99,7 +95,7 @@ class DangTinActivity : AppCompatActivity() {
 
     // Màn Xem trước trả về OK khi người dùng bấm "Đăng tin"
     private val xemTruoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (it.resultCode == RESULT_OK) moXacNhanDiaDiem()
+        if (it.resultCode == RESULT_OK) luuTin()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -131,11 +127,8 @@ class DangTinActivity : AppCompatActivity() {
                 dienTinSua(tin)
                 hienBuoc(3)
             } else {
-                // Mặc định nơi giao dịch = trường và điểm quen thuộc trong hồ sơ
-                chonTruong(nd.maTruong)
-                diem = if (nd.diemGiaoDich in HangSo.DIEM_GIAO_DICH) nd.diemGiaoDich else HangSo.DIEM_GIAO_DICH.first()
-                if (nd.diemGiaoDich == HangSo.DIEM_KHAC) binding.nhapGhiChu.setText(nd.ghiChuDiem)
-                taoChip(binding.nhomDiem, HangSo.DIEM_GIAO_DICH.map { it to it }, diem) { diem = it }
+                // Mặc định thành phố của tin = thành phố trong hồ sơ
+                chonThanhPho(nd.thanhPho)
                 hienBuoc(1)
             }
         }
@@ -255,12 +248,6 @@ class DangTinActivity : AppCompatActivity() {
             tinhTrang = it
             capNhatGoiY()
         }
-        val dsTenTruong = HangSo.DS_TRUONG.map { "${it.ten} (${it.ma})" }
-        binding.chonTruong.setAdapter(ArrayAdapter(this, android.R.layout.simple_list_item_1, dsTenTruong))
-        binding.chonTruong.setOnItemClickListener { _, _, viTri, _ ->
-            maTruong = HangSo.DS_TRUONG[viTri].ma
-            capNhatGoiY()
-        }
 
         // Thay đổi các ô ảnh hưởng tới giá → tính lại gợi ý
         binding.nhapTieuDe.doAfterTextChanged { binding.oTieuDe.error = null; capNhatGoiY() }
@@ -308,7 +295,7 @@ class DangTinActivity : AppCompatActivity() {
                 tieuDe = binding.nhapTieuDe.text.toString(),
                 danhMucCon = con,
                 tinhTrang = tinhTrang,
-                thanhPho = HangSo.timTruong(maTruong)?.thanhPho ?: "",
+                thanhPho = thanhPho,
                 giaGoc = giaGoc(),
                 namMua = namMua(),
                 boQuaId = tinSua?.id ?: 0
@@ -357,9 +344,10 @@ class DangTinActivity : AppCompatActivity() {
         val nam = namMua()
         val namNay = Calendar.getInstance().get(Calendar.YEAR)
         binding.oNamMua.error = if (nam != null && (nam < 1990 || nam > namNay)) "Năm không hợp lệ" else null
-        val loiTruong = HangSo.timTruong(maTruong) == null
-        if (loiTruong) thongBao("Chọn trường nơi giao dịch")
-        val hopLe = listOf(binding.oTieuDe, binding.oMoTa, binding.oGia, binding.oMonHoc, binding.oNamMua).all { it.error == null } && !loiTruong
+        val loiThanhPho = !HangSo.laThanhPho(thanhPho)
+        binding.tvNhanThanhPho.text = if (loiThanhPho) "Thành phố * (chưa chọn)" else "Thành phố *"
+        binding.tvNhanThanhPho.setTextColor(ContextCompat.getColor(this, if (loiThanhPho) R.color.loi else R.color.chu))
+        val hopLe = listOf(binding.oTieuDe, binding.oMoTa, binding.oGia, binding.oMonHoc, binding.oNamMua).all { it.error == null } && !loiThanhPho
         if (!hopLe) thongBao("Vui lòng sửa các ô được đánh dấu đỏ")
         return hopLe
     }
@@ -368,7 +356,6 @@ class DangTinActivity : AppCompatActivity() {
     private fun taoBanNhap(): TinDang {
         val nd = nguoiDung!!
         val con = maCon!!
-        val truong = HangSo.timTruong(maTruong)!!
         val thuocTinh = mutableListOf<String>()
         if (laSach()) {
             binding.nhapMonHoc.text.toString().trim().takeIf { it.isNotEmpty() }?.let { thuocTinh += "Môn học: $it" }
@@ -380,7 +367,7 @@ class DangTinActivity : AppCompatActivity() {
         }
         val goc = tinSua ?: TinDang(
             nguoiBanId = nd.id, tieuDe = "", danhMucCha = "", danhMucCon = "", gia = 0,
-            tinhTrang = "", maTruong = "", thanhPho = "", diemGiaoDich = ""
+            tinhTrang = "", thanhPho = ""
         )
         val kq = ketQuaGoiY
         return goc.copy(
@@ -394,10 +381,7 @@ class DangTinActivity : AppCompatActivity() {
             tinhTrang = tinhTrang,
             thuocTinh = thuocTinh.joinToString("\n"),
             anh = dsAnh.joinToString(";"),
-            maTruong = truong.ma,
-            thanhPho = truong.thanhPho,
-            diemGiaoDich = diem,
-            ghiChuDiaDiem = binding.nhapGhiChu.text.toString().trim(),
+            thanhPho = thanhPho,
             coGiaoHang = binding.cbGiaoHang.isChecked,
             // Lưu kết quả gợi ý tại thời điểm đăng để sau này đo độ chính xác (so với giá bán thật)
             giaGoiY = if (kq.coGoiY) kq.giaGoiY else null,
@@ -412,49 +396,29 @@ class DangTinActivity : AppCompatActivity() {
         xemTruoc.launch(ChiTietSanPhamActivity.intentXemTruoc(this, taoBanNhap()))
     }
 
-    // ===================== XÁC NHẬN ĐỊA ĐIỂM & LƯU =====================
-    private fun moXacNhanDiaDiem() {
+    // ===================== LƯU TIN =====================
+    /** Bấm "Đăng tin" ở màn Xem trước → lưu luôn (không cần xác nhận địa điểm: nơi gặp hai bên tự nhắn trong chat). */
+    private fun luuTin() {
         val banNhap = taoBanNhap()
-        val truong = HangSo.timTruong(banNhap.maTruong)
-        val bang = BottomSheetDialog(this)
-        val b = BottomSheetXacNhanDiaDiemBinding.inflate(layoutInflater)
-        bang.setContentView(b.root)
-        b.tvDiem.text = banNhap.diemGiaoDich
-        b.tvTruong.text = "${truong?.ten}, ${truong?.thanhPho}"
-        b.tvGhiChu.text = "Ghi chú: ${banNhap.ghiChuDiaDiem}"
-        b.tvGhiChu.visibility = if (banNhap.ghiChuDiaDiem.isBlank()) View.GONE else View.VISIBLE
-        b.btnXacNhan.text = if (tinSua == null) "Xác nhận & đăng tin" else "Xác nhận & lưu thay đổi"
-        b.cbXacNhan.setOnCheckedChangeListener { _, daTich -> b.btnXacNhan.isEnabled = daTich }
-        b.btnDoiDiaDiem.setOnClickListener {
-            bang.dismiss()
-            hienBuoc(3)
-            binding.buoc3.post { binding.buoc3.smoothScrollTo(0, binding.tvNhanNoiGiaoDich.top) }
-        }
-        b.btnXacNhan.setOnClickListener {
-            b.btnXacNhan.isEnabled = false
-            lifecycleScope.launch {
-                try {
-                    if (tinSua == null) {
-                        repo.dangTin(banNhap)
-                        thongBao("Đã đăng tin")
-                    } else {
-                        repo.capNhatTin(banNhap)
-                        thongBao("Đã lưu thay đổi")
-                    }
-                    bang.dismiss()
-                    TinCuaToiActivity.mo(this@DangTinActivity, HangSo.TIN_DANG_BAN)
-                    finish()
-                } catch (e: IllegalStateException) {
-                    bang.dismiss()
-                    AlertDialog.Builder(this@DangTinActivity)
-                        .setTitle("Chưa đăng được tin")
-                        .setMessage(e.message)
-                        .setPositiveButton("Đã hiểu", null)
-                        .show()
+        lifecycleScope.launch {
+            try {
+                if (tinSua == null) {
+                    repo.dangTin(banNhap)
+                    thongBao("Đã đăng tin")
+                } else {
+                    repo.capNhatTin(banNhap)
+                    thongBao("Đã lưu thay đổi")
                 }
+                TinCuaToiActivity.mo(this@DangTinActivity, HangSo.TIN_DANG_BAN)
+                finish()
+            } catch (e: IllegalStateException) {
+                AlertDialog.Builder(this@DangTinActivity)
+                    .setTitle("Chưa đăng được tin")
+                    .setMessage(e.message)
+                    .setPositiveButton("Đã hiểu", null)
+                    .show()
             }
         }
-        bang.show()
     }
 
     // ===================== SỬA TIN: ĐIỀN LẠI FORM =====================
@@ -467,9 +431,7 @@ class DangTinActivity : AppCompatActivity() {
             tinhTrang = it
             capNhatGoiY()
         }
-        diem = if (t.diemGiaoDich in HangSo.DIEM_GIAO_DICH) t.diemGiaoDich else HangSo.DIEM_GIAO_DICH.first()
-        taoChip(binding.nhomDiem, HangSo.DIEM_GIAO_DICH.map { it to it }, diem) { diem = it }
-        chonTruong(t.maTruong)
+        chonThanhPho(t.thanhPho)
 
         // Thuộc tính lưu dạng "Tên: giá trị" → lấy lại Môn học / Hãng
         val thuocTinh = t.thuocTinh.lines().associate { it.substringBefore(":").trim() to it.substringAfter(":").trim() }
@@ -481,18 +443,22 @@ class DangTinActivity : AppCompatActivity() {
         t.giaGoc?.let { (if (laSachTin) binding.nhapGiaBia else binding.nhapGiaGoc).setText(it.toString()) }
         t.namMua?.let { binding.nhapNamMua.setText(it.toString()) }
         if (t.gia == 0L) binding.cbMienPhi.isChecked = true else binding.nhapGia.setText(t.gia.toString())
-        binding.nhapGhiChu.setText(t.ghiChuDiaDiem)
         binding.cbGiaoHang.isChecked = t.coGiaoHang
     }
 
     // ===================== TIỆN ÍCH =====================
-    private fun chonTruong(ma: String) {
-        val truong = HangSo.timTruong(ma) ?: return
-        maTruong = truong.ma
-        binding.chonTruong.setText("${truong.ten} (${truong.ma})", false)
+    /** Vẽ nhóm chip thành phố và chọn sẵn một thành phố (ví dụ thành phố trong hồ sơ). */
+    private fun chonThanhPho(tp: String) {
+        thanhPho = if (HangSo.laThanhPho(tp)) tp else ""
+        taoChip(binding.nhomThanhPho, HangSo.DS_THANH_PHO.map { it to it }, thanhPho) {
+            thanhPho = it
+            binding.tvNhanThanhPho.text = "Thành phố *"
+            binding.tvNhanThanhPho.setTextColor(ContextCompat.getColor(this, R.color.chu))
+            capNhatGoiY() // so giá với tin cùng thành phố
+        }
     }
 
-    /** Tạo nhóm chip chọn một (tình trạng, điểm giao dịch). luaChon: danh sách (mã, chữ hiển thị). */
+    /** Tạo nhóm chip chọn một (tình trạng, thành phố). luaChon: danh sách (mã, chữ hiển thị). */
     private fun taoChip(nhom: ChipGroup, luaChon: List<Pair<String, String>>, dangChon: String, khiChon: (String) -> Unit) {
         nhom.setOnCheckedStateChangeListener(null)
         nhom.removeAllViews()

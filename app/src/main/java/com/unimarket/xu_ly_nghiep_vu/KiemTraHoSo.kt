@@ -6,15 +6,16 @@ import com.unimarket.tien_ich.HangSo
 /**
  * Quy tắc kiểm tra hồ sơ và thông tin đăng ký.
  * Hồ sơ phải ĐẦY ĐỦ thì mới được đăng tin, đặt mua và nhắn tin (không cần xác thực thẻ sinh viên).
+ * Đầy đủ = họ tên + số điện thoại + thành phố. Không hỏi trường hay điểm giao dịch:
+ * nơi gặp cụ thể hai bên tự nhắn với nhau sau khi chốt hẹn.
  */
 object KiemTraHoSo {
 
     const val MUC_HO_TEN = "Họ và tên"
     const val MUC_SO_DIEN_THOAI = "Số điện thoại"
-    const val MUC_TRUONG = "Trường"
-    const val MUC_DIEM_GIAO_DICH = "Điểm giao dịch quen thuộc"
+    const val MUC_THANH_PHO = "Thành phố"
 
-    val TAT_CA_MUC = listOf(MUC_HO_TEN, MUC_SO_DIEN_THOAI, MUC_TRUONG, MUC_DIEM_GIAO_DICH)
+    val TAT_CA_MUC = listOf(MUC_HO_TEN, MUC_SO_DIEN_THOAI, MUC_THANH_PHO)
 
     /** Số điện thoại Việt Nam: 10 chữ số, bắt đầu bằng 0 (cho phép gõ có khoảng trắng). */
     fun soDienThoaiHopLe(soDienThoai: String): Boolean =
@@ -28,10 +29,7 @@ object KiemTraHoSo {
         val thieu = mutableListOf<String>()
         if (nd.hoTen.trim().length < 2) thieu.add(MUC_HO_TEN)
         if (!soDienThoaiHopLe(nd.soDienThoai)) thieu.add(MUC_SO_DIEN_THOAI)
-        if (HangSo.timTruong(nd.maTruong) == null) thieu.add(MUC_TRUONG)
-        val thieuDiem = nd.diemGiaoDich.isBlank() ||
-            (nd.diemGiaoDich == HangSo.DIEM_KHAC && nd.ghiChuDiem.trim().length < 10)
-        if (thieuDiem) thieu.add(MUC_DIEM_GIAO_DICH)
+        if (!HangSo.laThanhPho(nd.thanhPho)) thieu.add(MUC_THANH_PHO)
         return thieu
     }
 

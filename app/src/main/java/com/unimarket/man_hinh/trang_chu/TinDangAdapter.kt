@@ -94,7 +94,7 @@ class TinDangAdapter(
         val tinhTrang = HangSo.timTinhTrang(tin.tinhTrang)
         b.tvTinhTrang.text = tinhTrang.ten
         b.tvTinhTrang.setTextColor(ContextCompat.getColor(ctx, tinhTrang.mau))
-        b.tvNoiBan.text = "${tin.diemGiaoDich} · ${tin.maTruong} · ${DinhDang.thoiGianTruoc(tin.ngayTao)}"
+        b.tvNoiBan.text = "${tin.thanhPho} · ${DinhDang.thoiGianTruoc(tin.ngayTao)}"
 
         b.root.setOnClickListener { khiBam(tin) }
     }

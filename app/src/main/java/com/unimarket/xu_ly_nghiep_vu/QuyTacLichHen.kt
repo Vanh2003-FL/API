@@ -8,12 +8,14 @@ import java.util.Calendar
 
 /**
  * Quy tắc nghiệp vụ của lịch hẹn giao dịch (BR-33 → BR-41) và nội dung thanh ghim trong phòng chat.
+ * Lịch hẹn chỉ chốt GIỜ GẶP. Nơi gặp cụ thể hai bên tự nhắn với nhau trong phòng chat sau khi chốt
+ * (app không bắt chọn trường hay điểm giao dịch).
  * Chỉ gồm hàm thuần (không đọc database) để viết unit test.
  *
  * Vòng đời lịch hẹn:
  *   CHO_XAC_NHAN ──(bên kia xác nhận)──► DA_CHOT ──(người bán bấm Đã bán)──► HOAN_TAT
  *        │  ▲                                │
- *        │  └──(một bên đổi địa điểm/giờ)    │
+ *        │  └──(một bên đề xuất giờ khác)    │
  *        └──────────(huỷ / từ chối)──────────┴──► DA_HUY
  * Người đưa ra đề xuất mới nhất (nguoiDeXuatId) KHÔNG được tự xác nhận; người còn lại mới xác nhận (BR-35).
  */
@@ -28,18 +30,6 @@ object QuyTacLichHen {
         thoiGianHen > bayGio + HangSo.SO_NGAY_HEN_TOI_DA * HangSo.MOT_NGAY ->
             "Chỉ hẹn trong vòng ${HangSo.SO_NGAY_HEN_TOI_DA} ngày tới."
         else -> null
-    }
-
-    /** BR-34: địa điểm là một điểm có sẵn của trường, hoặc mô tả tự nhập đủ 10 ký tự. */
-    fun loiDiaDiem(diaDiem: String): String? {
-        val d = diaDiem.trim()
-        return when {
-            d in HangSo.DIEM_GIAO_DICH -> null
-            d.isEmpty() -> "Chọn hoặc nhập địa điểm hẹn."
-            d.length < HangSo.SO_KY_TU_DIA_DIEM_TU_NHAP ->
-                "Mô tả địa điểm rõ hơn (ít nhất ${HangSo.SO_KY_TU_DIA_DIEM_TU_NHAP} ký tự), ví dụ \"Ghế đá trước nhà A2\"."
-            else -> null
-        }
     }
 
     /**
@@ -110,13 +100,13 @@ object QuyTacLichHen {
      */
     fun thanhGhim(lich: LichHen?, tin: TinDang, laNguoiMua: Boolean, tenDoiPhuong: String, bayGio: Long): ThanhGhim {
         val conBan = tinConNhanDatMua(tin)
-        val hen = lich?.let { "${it.diaDiem} · ${DinhDang.gioHen(it.thoiGianHen, bayGio)}" } ?: ""
+        val hen = lich?.let { "Hẹn lúc ${DinhDang.gioHen(it.thoiGianHen, bayGio)}" } ?: ""
 
         // Chưa đặt mua, hoặc lịch cũ đã huỷ
         if (lich == null || lich.trangThai == HangSo.LICH_DA_HUY) {
             if (!conBan) return ThanhGhim("Tin không còn bán", "Bạn vẫn xem lại được cuộc trò chuyện", Kieu.TRONG, emptyList())
             if (lich == null) {
-                return if (laNguoiMua) ThanhGhim("Chưa có lịch hẹn", "Đặt mua để chốt địa điểm và giờ gặp", Kieu.TRONG, listOf(Nut.DAT_MUA))
+                return if (laNguoiMua) ThanhGhim("Chưa có lịch hẹn", "Đặt mua để chốt giờ gặp với người bán", Kieu.TRONG, listOf(Nut.DAT_MUA))
                 else ThanhGhim("Người mua chưa đặt mua", "Mời người mua đặt lịch để chốt hẹn", Kieu.TRONG, listOf(Nut.MOI_DAT_MUA))
             }
             val lyDo = "Đã huỷ: ${lich.lyDoHuy ?: "không rõ lý do"}"
@@ -143,8 +133,9 @@ object QuyTacLichHen {
                 }
             }
             HangSo.LICH_DA_CHOT ->
-                if (laNguoiMua) ThanhGhim("Đã chốt hẹn", hen, Kieu.DA_CHOT, listOf(Nut.HUY_HEN))
-                else ThanhGhim("Đã chốt hẹn", hen, Kieu.DA_CHOT, listOf(Nut.DA_BAN, Nut.HUY_HEN))
+                // Đã chốt giờ → nhắc hai bên tự nhắn nơi gặp cụ thể
+                if (laNguoiMua) ThanhGhim("Đã chốt hẹn", "$hen\nNhắn với người bán nơi gặp cụ thể nhé", Kieu.DA_CHOT, listOf(Nut.HUY_HEN))
+                else ThanhGhim("Đã chốt hẹn", "$hen\nNhắn với người mua nơi gặp cụ thể nhé", Kieu.DA_CHOT, listOf(Nut.DA_BAN, Nut.HUY_HEN))
             else -> { // HOAN_TAT
                 val gia = DinhDang.gia(tin.giaBan ?: tin.gia)
                 when {
@@ -181,7 +172,7 @@ object QuyTacLichHen {
             if (toiDeXuat) listOf("Bạn xác nhận giúp mình nhé", "Giờ đó được không bạn?")
             else listOf("Ok bạn", "Giờ đó mình bận, đổi giờ nhé")
         }
-        lich.trangThai == HangSo.LICH_DA_CHOT -> listOf("Mình tới rồi nhé", "Mình đến muộn 5 phút", "Bạn mặc áo màu gì?")
+        lich.trangThai == HangSo.LICH_DA_CHOT -> listOf("Mình gặp ở đâu nhé?", "Gặp ở cổng chính trường mình nhé", "Mình tới rồi nhé", "Bạn mặc áo màu gì?")
         else -> listOf("Cảm ơn bạn nhé!")
     }
 }

@@ -197,7 +197,7 @@ class ChiTietSanPhamActivity : AppCompatActivity() {
             binding.tvNhanTuongTu.visibility = View.GONE
             binding.tvDaiThongBao.visibility = View.VISIBLE
             binding.tvDaiThongBao.text = "Xem trước · tin chưa được đăng"
-            binding.tvThongTinPhu.text = "Vừa xong · 0 lượt xem\n${HangSo.timTruong(t.maTruong)?.ten}, ${t.thanhPho}"
+            binding.tvThongTinPhu.text = "Vừa xong · 0 lượt xem"
             // Khoảng giá thị trường lấy từ kết quả gợi ý lúc soạn (chỉ khi dựa trên tin thật)
             val tuDuLieu = t.doTinCay in listOf("CAO", "TRUNG_BINH", "THAP")
             hienGiaThiTruong(
@@ -253,19 +253,14 @@ class ChiTietSanPhamActivity : AppCompatActivity() {
         val tt = HangSo.timTinhTrang(t.tinhTrang)
         binding.tvTinhTrang.text = tt.ten
         binding.tvTinhTrang.backgroundTintList = ContextCompat.getColorStateList(this, tt.mau)
-        binding.tvDiaDiem.text = "${t.diemGiaoDich} · ${t.maTruong}"
-
-        val truong = HangSo.timTruong(t.maTruong)
-        val phu = StringBuilder("${DinhDang.thoiGianTruoc(t.ngayTao)} · ${t.luotXem} lượt xem")
-        if (truong != null) phu.append("\n${truong.ten}, ${truong.thanhPho}")
-        binding.tvThongTinPhu.text = phu
+        binding.tvDiaDiem.text = t.thanhPho // chỉ hiện thành phố; nơi gặp cụ thể hai bên nhắn trong chat
+        binding.tvThongTinPhu.text = "${DinhDang.thoiGianTruoc(t.ngayTao)} · ${t.luotXem} lượt xem"
 
         // Bảng thông tin chi tiết: mỗi dòng "Tên: giá trị" trong cột thuocTinh
         binding.bangThuocTinh.removeAllViews()
         val dong = t.thuocTinh.lines().filter { it.contains(":") }.map { it.substringBefore(":").trim() to it.substringAfter(":").trim() }
             .toMutableList()
         dong.add(0, "Danh mục" to "${cha.ten} › ${HangSo.timDanhMucCon(t.danhMucCon)?.ten ?: ""}")
-        if (t.ghiChuDiaDiem.isNotBlank()) dong.add("Ghi chú hẹn" to t.ghiChuDiaDiem)
         if (t.coGiaoHang) dong.add("Giao hàng" to "Có thể giao tận nơi")
         for ((ten, giaTri) in dong) {
             val h = HangThuocTinhBinding.inflate(layoutInflater, binding.bangThuocTinh, true)
@@ -303,7 +298,7 @@ class ChiTietSanPhamActivity : AppCompatActivity() {
         }
     }
 
-    /** Đặt mua (UC-34): chọn địa điểm + giờ → tạo lịch hẹn → mở thẳng phòng chat. */
+    /** Đặt mua (UC-34): chọn giờ hẹn → tạo lịch hẹn → mở thẳng phòng chat (nơi gặp hai bên tự nhắn). */
     private fun datMua() {
         val t = tin ?: return
         val canhBao = if (t.trangThai == HangSo.TIN_DANG_GIAO_DICH)
@@ -313,8 +308,8 @@ class ChiTietSanPhamActivity : AppCompatActivity() {
                 val nd = NguoiDungRepository(this@ChiTietSanPhamActivity).layNguoiDangNhap() ?: return@launch
                 try {
                     val phong = GiaoDichRepository(this@ChiTietSanPhamActivity)
-                        .datMua(t.id, nd.id, kq.diaDiem, kq.thoiGian, kq.loiNhan)
-                    thongBao("Đã gửi yêu cầu. Chờ người bán xác nhận địa điểm.")
+                        .datMua(t.id, nd.id, kq.thoiGian, kq.loiNhan)
+                    thongBao("Đã gửi yêu cầu. Chờ người bán xác nhận giờ hẹn.")
                     PhongChatActivity.mo(this@ChiTietSanPhamActivity, phong)
                 } catch (e: IllegalStateException) {
                     BangGiaoDich.baoLoi(this@ChiTietSanPhamActivity, e.message)
@@ -328,7 +323,7 @@ class ChiTietSanPhamActivity : AppCompatActivity() {
         binding.tvVietTatNguoiBan.text = DinhDang.vietTat(ten)
         binding.tvTenNguoiBan.text = ten
         val danhGia = tt.diemTrungBinh?.let { "★ %.1f (%d đánh giá)".format(it, tt.soDanhGia).replace('.', ',') } ?: "Chưa có đánh giá"
-        binding.tvThongTinNguoiBan.text = "${t.maTruong} · $danhGia · ${tt.soLanBan} lần bán"
+        binding.tvThongTinNguoiBan.text = "${tt.nguoiDung?.thanhPho?.ifBlank { null } ?: t.thanhPho} · $danhGia · ${tt.soLanBan} lần bán"
     }
 
     private fun hienAnh() {
@@ -357,7 +352,7 @@ class ChiTietSanPhamActivity : AppCompatActivity() {
     // ------------------------------------------------------------------
     private fun chiaSe() {
         val t = tin ?: return
-        val noiDung = "${t.tieuDe} – ${DinhDang.gia(t.gia)}\n${t.diemGiaoDich}, ${t.maTruong}\nXem trên UniMarket – Chợ đồ cũ sinh viên"
+        val noiDung = "${t.tieuDe} – ${DinhDang.gia(t.gia)}\n${t.thanhPho}\nXem trên UniMarket – Chợ đồ cũ sinh viên"
         val gui = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, noiDung)
         startActivity(Intent.createChooser(gui, "Chia sẻ tin"))
     }

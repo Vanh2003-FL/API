@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bảng "Đặt mua & hẹn địa điểm" (SCR-31), dùng lại cho "Đổi địa điểm / giờ hẹn" (SCR-32) -->
+<!-- Bảng "Đặt mua & hẹn giờ" (SCR-31), dùng lại cho "Đề xuất giờ khác" (SCR-32). Nơi gặp hai bên tự nhắn trong chat -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -57,37 +57,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Địa điểm hẹn" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/nhomDiaDiem"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:selectionRequired="true"
-            app:singleSelection="true" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/oDiaDiemKhac"
-            style="@style/ONhap"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Mô tả địa điểm (ít nhất 10 ký tự)"
-            android:visibility="gone">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/nhapDiaDiemKhac"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textCapSentences"
-                android:maxLength="80" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            style="@style/NhanMuc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
             android:text="Giờ hẹn" />
 
         <com.google.android.material.chip.ChipGroup
@@ -127,7 +96,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:drawablePadding="10dp"
-            android:text="Nên hẹn ở nơi công cộng trong trường và kiểm tra hàng trước khi trả tiền."
+            android:text="Sau khi chốt giờ, hai bên nhắn nơi gặp cụ thể trong phòng chat. Nên gặp ở nơi đông người và kiểm tra hàng trước khi trả tiền."
             android:textColor="@color/chu"
             android:textSize="13sp"
             app:drawableStartCompat="@drawable/ic_bulb"

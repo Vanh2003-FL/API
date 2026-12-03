@@ -13,18 +13,18 @@ import org.junit.Test
 /** Kiểm thử tìm kiếm không dấu, phạm vi, bộ lọc và sắp xếp. */
 class LocTinDangTest {
 
-    private fun tin(id: Long, tieuDe: String, con: String, cha: String, gia: Long, tt: String, truong: String, tp: String, tuoi: Long) =
+    private fun tin(id: Long, tieuDe: String, con: String, cha: String, gia: Long, tt: String, tp: String, tuoi: Long) =
         TinDang(
             id = id, nguoiBanId = 1, tieuDe = tieuDe, danhMucCha = cha, danhMucCon = con, gia = gia, tinhTrang = tt,
-            maTruong = truong, thanhPho = tp, diemGiaoDich = "Thư viện", tuKhoa = DinhDang.boDau(tieuDe), ngayTao = 1_000_000L - tuoi
+            thanhPho = tp, tuKhoa = DinhDang.boDau(tieuDe), ngayTao = 1_000_000L - tuoi
         )
 
     private val ds = listOf(
-        tin(1, "Giáo trình Kinh tế vi mô – NEU", "GIAO_TRINH", "SACH", 45_000, "TOT", "NEU", "Hà Nội", 2),
-        tin(2, "Laptop Dell Inspiron 14", "LAPTOP", "DIEN_TU", 7_650_000, "TOT", "NEU", "Hà Nội", 20),
-        tin(3, "Quạt cây Senko 3 cánh", "GIA_DUNG", "DO_DUNG", 180_000, "TOT", "HUST", "Hà Nội", 5),
-        tin(4, "Máy tính Casio FX-580VN X", "MAY_TINH_CAM_TAY", "DIEN_TU", 350_000, "NHU_MOI", "FTU", "Hà Nội", 24),
-        tin(5, "Giáo trình Kinh tế vĩ mô (Mankiw)", "GIAO_TRINH", "SACH", 60_000, "NHU_MOI", "UEH", "TP.HCM", 8)
+        tin(1, "Giáo trình Kinh tế vi mô – NEU", "GIAO_TRINH", "SACH", 45_000, "TOT", "Hà Nội", 2),
+        tin(2, "Laptop Dell Inspiron 14", "LAPTOP", "DIEN_TU", 7_650_000, "TOT", "Hà Nội", 20),
+        tin(3, "Quạt cây Senko 3 cánh", "GIA_DUNG", "DO_DUNG", 180_000, "TOT", "Hà Nội", 5),
+        tin(4, "Máy tính Casio FX-580VN X", "MAY_TINH_CAM_TAY", "DIEN_TU", 350_000, "NHU_MOI", "Hà Nội", 24),
+        tin(5, "Giáo trình Kinh tế vĩ mô (Mankiw)", "GIAO_TRINH", "SACH", 60_000, "NHU_MOI", "TP.HCM", 8)
     )
 
     private fun ids(dk: DieuKien) = LocTinDang.loc(ds, dk).map { it.id }
@@ -48,9 +48,8 @@ class LocTinDangTest {
     }
 
     @Test
-    fun phamVi_truong_thanhPho_toanQuoc() {
-        val goc = DieuKien(maTruong = "NEU", thanhPho = "Hà Nội")
-        assertEquals(setOf(1L, 2L), ids(goc.copy(phamVi = PhamVi.TRUONG)).toSet())
+    fun phamVi_thanhPho_toanQuoc() {
+        val goc = DieuKien(thanhPho = "Hà Nội")
         assertEquals(setOf(1L, 2L, 3L, 4L), ids(goc.copy(phamVi = PhamVi.THANH_PHO)).toSet())
         assertEquals(5, ids(goc.copy(phamVi = PhamVi.TOAN_QUOC)).size)
     }

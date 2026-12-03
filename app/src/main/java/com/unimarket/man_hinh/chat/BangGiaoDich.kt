@@ -25,7 +25,7 @@ import java.util.Calendar
 
 /**
  * Các bảng (bottom sheet / hộp thoại) của giao dịch, dùng chung cho màn Chi tiết tin, Phòng chat và Tin của tôi:
- * - moBangHen: Đặt mua & hẹn địa điểm (SCR-31) / Đổi địa điểm, giờ (SCR-32)
+ * - moBangHen: Đặt mua & hẹn giờ (SCR-31) / Đề xuất giờ khác (SCR-32). Nơi gặp cụ thể hai bên tự nhắn trong chat.
  * - hoiLyDo: chọn lý do huỷ / từ chối
  * - moBangDaBan: nhập giá chốt và chọn người mua
  * - moBangDanhGia: đánh giá người bán (SCR-28)
@@ -33,7 +33,7 @@ import java.util.Calendar
  */
 object BangGiaoDich {
 
-    data class KetQuaHen(val diaDiem: String, val thoiGian: Long, val loiNhan: String)
+    data class KetQuaHen(val thoiGian: Long, val loiNhan: String)
 
     private const val TAG_KHAC = "KHAC"
 
@@ -54,32 +54,17 @@ object BangGiaoDich {
         bang.setContentView(b.root)
         bang.behavior.state = BottomSheetBehavior.STATE_EXPANDED
 
-        b.tvTieuDe.text = if (laDoiHen) "Đổi địa điểm / giờ hẹn" else "Đặt mua & hẹn địa điểm"
+        b.tvTieuDe.text = if (laDoiHen) "Đề xuất giờ hẹn khác" else "Đặt mua & hẹn giờ"
         b.tvTenTin.text = "${tin.tieuDe} · ${DinhDang.gia(tin.gia)}"
         b.btnGui.text = if (laDoiHen) "Gửi đề xuất mới" else "Gửi yêu cầu mua"
         b.oLoiNhan.visibility = if (laDoiHen) View.GONE else View.VISIBLE
         lichHienTai?.let {
             b.tvDeXuatHienTai.visibility = View.VISIBLE
-            b.tvDeXuatHienTai.text = "Đề xuất hiện tại: ${it.diaDiem} · ${DinhDang.gioHen(it.thoiGianHen)}"
+            b.tvDeXuatHienTai.text = "Giờ đang đề xuất: ${DinhDang.gioHen(it.thoiGianHen)}"
         }
         if (canhBao != null) {
             b.tvCanhBao.visibility = View.VISIBLE
             b.tvCanhBao.text = canhBao
-        }
-
-        // ----- Địa điểm: điểm của người bán đứng đầu, ghi rõ "người bán chọn" (BR-17) -----
-        val dsDiem = (listOf(tin.diemGiaoDich) + HangSo.DIEM_GIAO_DICH).distinct()
-        var diemChon = lichHienTai?.diaDiem ?: tin.diemGiaoDich
-        val laDiemTuNhap = diemChon !in dsDiem
-        val luaChonDiem = dsDiem.map { it to if (it == tin.diemGiaoDich) "$it (người bán chọn)" else it } + (TAG_KHAC to "Khác…")
-        taoChip(activity, b.nhomDiaDiem, luaChonDiem, if (laDiemTuNhap) TAG_KHAC else diemChon) { ma ->
-            diemChon = ma
-            b.oDiaDiemKhac.visibility = if (ma == TAG_KHAC) View.VISIBLE else View.GONE
-        }
-        if (laDiemTuNhap) {
-            b.oDiaDiemKhac.visibility = View.VISIBLE
-            b.nhapDiaDiemKhac.setText(diemChon)
-            diemChon = TAG_KHAC
         }
 
         // ----- Giờ hẹn: 3 gợi ý + "Chọn giờ khác" (mở lịch và đồng hồ) -----
@@ -108,16 +93,13 @@ object BangGiaoDich {
 
         b.btnHuy.setOnClickListener { bang.dismiss() }
         b.btnGui.setOnClickListener {
-            val diaDiem = if (diemChon == TAG_KHAC) b.nhapDiaDiemKhac.text.toString().trim() else diemChon
-            val loiDiaDiem = QuyTacLichHen.loiDiaDiem(diaDiem)
-            b.oDiaDiemKhac.error = if (diemChon == TAG_KHAC) loiDiaDiem else null
             val gio = gioChon
             val loiGio = if (gio == null) "Chọn giờ hẹn." else QuyTacLichHen.loiGioHen(gio, System.currentTimeMillis())
             b.tvLoiGio.text = loiGio
             b.tvLoiGio.visibility = if (loiGio == null) View.GONE else View.VISIBLE
-            if (loiDiaDiem != null || loiGio != null || gio == null) return@setOnClickListener
+            if (loiGio != null || gio == null) return@setOnClickListener
             bang.dismiss()
-            khiGui(KetQuaHen(diaDiem, gio, b.nhapLoiNhan.text.toString().trim()))
+            khiGui(KetQuaHen(gio, b.nhapLoiNhan.text.toString().trim()))
         }
         bang.show()
     }

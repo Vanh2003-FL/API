@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tab Trang chủ (SCR-06): tìm kiếm, phạm vi xem, danh mục, Nổi bật, Sách cho trường bạn, Tin mới -->
+<!-- Tab Trang chủ (SCR-06): tìm kiếm, phạm vi xem, danh mục, Nổi bật, Sách, Tin mới -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -18,13 +18,10 @@
         android:paddingEnd="8dp">
 
         <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:background="@drawable/bg_logo"
-            android:contentDescription="Logo"
-            android:padding="7dp"
-            android:src="@drawable/ic_tag"
-            app:tint="@color/tren_chinh" />
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="Logo UniMarket"
+            android:src="@drawable/logo_unimarket" />
 
         <TextView
             android:layout_width="0dp"
@@ -127,13 +124,6 @@
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chipTruong"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Trường tôi" />
-
-                <com.google.android.material.chip.Chip
                     android:id="@+id/chipThanhPho"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
@@ -184,7 +174,7 @@
                     android:paddingHorizontal="10dp" />
             </LinearLayout>
 
-            <!-- Mục Sách cho sinh viên trường tôi -->
+            <!-- Mục Sách trong phạm vi đang xem -->
             <LinearLayout
                 android:id="@+id/mucSach"
                 android:layout_width="match_parent"

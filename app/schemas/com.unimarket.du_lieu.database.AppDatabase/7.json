@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 7,
-    "identityHash": "32992c6ceeaea8c5c6d79987a0765296",
+    "identityHash": "72df35146bb18ae00b75afc8bdbe4515",
     "entities": [
       {
         "tableName": "nguoi_dung",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `email` TEXT NOT NULL, `matKhauMaHoa` TEXT NOT NULL, `hoTen` TEXT NOT NULL, `soDienThoai` TEXT NOT NULL, `zaloCungSo` INTEGER NOT NULL, `maTruong` TEXT NOT NULL, `thanhPho` TEXT NOT NULL, `diemGiaoDich` TEXT NOT NULL, `ghiChuDiem` TEXT NOT NULL, `anhDaiDien` TEXT, `vaiTro` TEXT NOT NULL, `biKhoa` INTEGER NOT NULL, `ngayTao` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `email` TEXT NOT NULL, `matKhauMaHoa` TEXT NOT NULL, `hoTen` TEXT NOT NULL, `soDienThoai` TEXT NOT NULL, `zaloCungSo` INTEGER NOT NULL, `thanhPho` TEXT NOT NULL, `anhDaiDien` TEXT, `vaiTro` TEXT NOT NULL, `biKhoa` INTEGER NOT NULL, `ngayTao` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -45,26 +45,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "maTruong",
-            "columnName": "maTruong",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
             "fieldPath": "thanhPho",
             "columnName": "thanhPho",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "diemGiaoDich",
-            "columnName": "diemGiaoDich",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "ghiChuDiem",
-            "columnName": "ghiChuDiem",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -114,7 +96,7 @@
       },
       {
         "tableName": "tin_dang",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nguoiBanId` INTEGER NOT NULL, `tieuDe` TEXT NOT NULL, `moTa` TEXT NOT NULL, `danhMucCha` TEXT NOT NULL, `danhMucCon` TEXT NOT NULL, `gia` INTEGER NOT NULL, `giaGoc` INTEGER, `namMua` INTEGER, `tinhTrang` TEXT NOT NULL, `thuocTinh` TEXT NOT NULL, `anh` TEXT NOT NULL, `maTruong` TEXT NOT NULL, `thanhPho` TEXT NOT NULL, `diemGiaoDich` TEXT NOT NULL, `ghiChuDiaDiem` TEXT NOT NULL, `coGiaoHang` INTEGER NOT NULL, `xacNhanDiaDiemLuc` INTEGER, `trangThai` TEXT NOT NULL, `giaGoiY` INTEGER, `goiYThap` INTEGER, `goiYCao` INTEGER, `doTinCay` TEXT, `soMau` INTEGER, `giaBan` INTEGER, `ngayBan` INTEGER, `nguoiMuaId` INTEGER, `luotXem` INTEGER NOT NULL, `soBaoCao` INTEGER NOT NULL, `soLanGiaHan` INTEGER NOT NULL, `daBaoSapHetHan` INTEGER NOT NULL, `soLanDayTin` INTEGER NOT NULL, `doanhThuDayTin` INTEGER NOT NULL, `dayTinDen` INTEGER, `tuKhoa` TEXT NOT NULL, `ngayTao` INTEGER NOT NULL, `ngayCapNhat` INTEGER NOT NULL, `ngayHetHan` INTEGER NOT NULL, FOREIGN KEY(`nguoiBanId`) REFERENCES `nguoi_dung`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nguoiBanId` INTEGER NOT NULL, `tieuDe` TEXT NOT NULL, `moTa` TEXT NOT NULL, `danhMucCha` TEXT NOT NULL, `danhMucCon` TEXT NOT NULL, `gia` INTEGER NOT NULL, `giaGoc` INTEGER, `namMua` INTEGER, `tinhTrang` TEXT NOT NULL, `thuocTinh` TEXT NOT NULL, `anh` TEXT NOT NULL, `thanhPho` TEXT NOT NULL, `coGiaoHang` INTEGER NOT NULL, `trangThai` TEXT NOT NULL, `giaGoiY` INTEGER, `goiYThap` INTEGER, `goiYCao` INTEGER, `doTinCay` TEXT, `soMau` INTEGER, `giaBan` INTEGER, `ngayBan` INTEGER, `nguoiMuaId` INTEGER, `luotXem` INTEGER NOT NULL, `soBaoCao` INTEGER NOT NULL, `soLanGiaHan` INTEGER NOT NULL, `daBaoSapHetHan` INTEGER NOT NULL, `soLanDayTin` INTEGER NOT NULL, `doanhThuDayTin` INTEGER NOT NULL, `dayTinDen` INTEGER, `tuKhoa` TEXT NOT NULL, `ngayTao` INTEGER NOT NULL, `ngayCapNhat` INTEGER NOT NULL, `ngayHetHan` INTEGER NOT NULL, FOREIGN KEY(`nguoiBanId`) REFERENCES `nguoi_dung`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -189,26 +171,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "maTruong",
-            "columnName": "maTruong",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
             "fieldPath": "thanhPho",
             "columnName": "thanhPho",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "diemGiaoDich",
-            "columnName": "diemGiaoDich",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "ghiChuDiaDiem",
-            "columnName": "ghiChuDiaDiem",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -217,12 +181,6 @@
             "columnName": "coGiaoHang",
             "affinity": "INTEGER",
             "notNull": true
-          },
-          {
-            "fieldPath": "xacNhanDiaDiemLuc",
-            "columnName": "xacNhanDiaDiemLuc",
-            "affinity": "INTEGER",
-            "notNull": false
           },
           {
             "fieldPath": "trangThai",
@@ -587,7 +545,7 @@
       },
       {
         "tableName": "tin_nhan",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `cuocTroChuyenId` INTEGER NOT NULL, `nguoiGuiId` INTEGER NOT NULL, `loai` TEXT NOT NULL, `noiDung` TEXT NOT NULL, `suKien` TEXT, `diaDiem` TEXT, `thoiGianHen` INTEGER, `thoiGian` INTEGER NOT NULL, FOREIGN KEY(`cuocTroChuyenId`) REFERENCES `cuoc_tro_chuyen`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `cuocTroChuyenId` INTEGER NOT NULL, `nguoiGuiId` INTEGER NOT NULL, `loai` TEXT NOT NULL, `noiDung` TEXT NOT NULL, `suKien` TEXT, `thoiGianHen` INTEGER, `thoiGian` INTEGER NOT NULL, FOREIGN KEY(`cuocTroChuyenId`) REFERENCES `cuoc_tro_chuyen`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -622,12 +580,6 @@
           {
             "fieldPath": "suKien",
             "columnName": "suKien",
-            "affinity": "TEXT",
-            "notNull": false
-          },
-          {
-            "fieldPath": "diaDiem",
-            "columnName": "diaDiem",
             "affinity": "TEXT",
             "notNull": false
           },
@@ -677,7 +629,7 @@
       },
       {
         "tableName": "lich_hen",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `cuocTroChuyenId` INTEGER NOT NULL, `tinDangId` INTEGER NOT NULL, `nguoiMuaId` INTEGER NOT NULL, `nguoiBanId` INTEGER NOT NULL, `maTruong` TEXT NOT NULL, `diaDiem` TEXT NOT NULL, `thoiGianHen` INTEGER NOT NULL, `loiNhan` TEXT NOT NULL, `trangThai` TEXT NOT NULL, `nguoiDeXuatId` INTEGER NOT NULL, `lyDoHuy` TEXT, `nguoiHuyId` INTEGER, `soSao` INTEGER, `nhanXet` TEXT, `ngayTao` INTEGER NOT NULL, `ngayChot` INTEGER, `daNhacLuc` INTEGER, `hetHanLuc` INTEGER NOT NULL, FOREIGN KEY(`cuocTroChuyenId`) REFERENCES `cuoc_tro_chuyen`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`tinDangId`) REFERENCES `tin_dang`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `cuocTroChuyenId` INTEGER NOT NULL, `tinDangId` INTEGER NOT NULL, `nguoiMuaId` INTEGER NOT NULL, `nguoiBanId` INTEGER NOT NULL, `thoiGianHen` INTEGER NOT NULL, `loiNhan` TEXT NOT NULL, `trangThai` TEXT NOT NULL, `nguoiDeXuatId` INTEGER NOT NULL, `lyDoHuy` TEXT, `nguoiHuyId` INTEGER, `soSao` INTEGER, `nhanXet` TEXT, `ngayTao` INTEGER NOT NULL, `ngayChot` INTEGER, `daNhacLuc` INTEGER, `hetHanLuc` INTEGER NOT NULL, FOREIGN KEY(`cuocTroChuyenId`) REFERENCES `cuoc_tro_chuyen`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`tinDangId`) REFERENCES `tin_dang`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -707,18 +659,6 @@
             "fieldPath": "nguoiBanId",
             "columnName": "nguoiBanId",
             "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "maTruong",
-            "columnName": "maTruong",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "diaDiem",
-            "columnName": "diaDiem",
-            "affinity": "TEXT",
             "notNull": true
           },
           {
@@ -1119,7 +1059,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '32992c6ceeaea8c5c6d79987a0765296')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '72df35146bb18ae00b75afc8bdbe4515')"
     ]
   }
 }

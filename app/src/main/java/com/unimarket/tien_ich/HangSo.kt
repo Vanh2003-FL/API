@@ -3,29 +3,21 @@ package com.unimarket.tien_ich
 import com.unimarket.R
 
 /**
- * Các hằng số dùng chung toàn app: trường, điểm giao dịch, danh mục, tình trạng, trạng thái tin...
+ * Các hằng số dùng chung toàn app: thành phố, danh mục, tình trạng, trạng thái tin...
  * Đặt hết ở một chỗ để dễ tìm và dễ sửa khi bảo vệ đồ án.
  */
 object HangSo {
 
-    // ===================== TRƯỜNG ĐẠI HỌC =====================
-    data class Truong(val ma: String, val ten: String, val thanhPho: String)
-
-    val DS_TRUONG = listOf(
-        Truong("NEU", "Đại học Kinh tế Quốc dân", "Hà Nội"),
-        Truong("HUST", "Đại học Bách khoa Hà Nội", "Hà Nội"),
-        Truong("FTU", "Đại học Ngoại thương", "Hà Nội"),
-        Truong("UEH", "Đại học Kinh tế TP.HCM", "TP.HCM"),
-        Truong("HCMUT", "Đại học Bách khoa – ĐHQG TP.HCM", "TP.HCM"),
-        Truong("DUE", "Đại học Kinh tế – ĐH Đà Nẵng", "Đà Nẵng")
+    // ===================== THÀNH PHỐ =====================
+    /**
+     * Hồ sơ và tin đăng chỉ cần THÀNH PHỐ (để lọc "Tin ở thành phố tôi" và so giá cùng khu vực).
+     * Không hỏi trường học hay điểm giao dịch: sau khi chốt hẹn, hai bên tự nhắn nơi gặp trong phòng chat.
+     */
+    val DS_THANH_PHO = listOf(
+        "Hà Nội", "TP.HCM", "Đà Nẵng", "Hải Phòng", "Cần Thơ", "Huế", "Thái Nguyên", "Vinh", "Quy Nhơn", "Nha Trang"
     )
 
-    fun timTruong(ma: String?): Truong? = DS_TRUONG.find { it.ma == ma }
-
-    // ===================== ĐIỂM GIAO DỊCH =====================
-    /** Các điểm công cộng trong khuôn viên trường, dùng khi đăng tin và hẹn gặp. */
-    val DIEM_GIAO_DICH = listOf("Cổng chính", "Thư viện", "Căng tin", "Sảnh giảng đường")
-    const val DIEM_KHAC = "Khác"
+    fun laThanhPho(ten: String?): Boolean = ten in DS_THANH_PHO
 
     // ===================== DANH MỤC =====================
     /**
@@ -192,7 +184,6 @@ object HangSo {
     const val SO_YEU_CAU_CHO_TOI_DA = 5      // BR-33: tối đa 5 yêu cầu mua đang chờ cùng lúc
     const val PHUT_HEN_SOM_NHAT = 30         // BR-37: giờ hẹn sau hiện tại ít nhất 30 phút
     const val SO_NGAY_HEN_TOI_DA = 7         // BR-37: không hẹn quá 7 ngày
-    const val SO_KY_TU_DIA_DIEM_TU_NHAP = 10 // BR-34: địa điểm tự nhập dài ít nhất 10 ký tự
 
     const val MOT_NGAY = 24L * 60 * 60 * 1000
     const val MOT_GIO = 60L * 60 * 1000
