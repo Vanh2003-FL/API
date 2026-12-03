@@ -13,6 +13,7 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.unimarket.tien_ich.BanPhim
 import com.unimarket.R
 import com.unimarket.databinding.ActivityChiTietSanPhamBinding
 import com.unimarket.databinding.BottomSheetBaoCaoBinding
@@ -382,6 +383,7 @@ class ChiTietSanPhamActivity : AppCompatActivity() {
         val bang = BottomSheetDialog(this)
         val b = BottomSheetBaoCaoBinding.inflate(layoutInflater)
         bang.setContentView(b.root)
+        BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
         for (lyDo in HangSo.LY_DO_BAO_CAO) {
             val h = HangMenuBinding.inflate(layoutInflater, b.dsLyDo, true)
             h.iconMenu.setImageResource(R.drawable.ic_flag)

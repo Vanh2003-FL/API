@@ -11,6 +11,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.radiobutton.MaterialRadioButton
+import com.unimarket.tien_ich.BanPhim
 import com.unimarket.databinding.BottomSheetDaBanBinding
 import com.unimarket.databinding.BottomSheetDanhGiaBinding
 import com.unimarket.databinding.BottomSheetHenBinding
@@ -52,6 +53,7 @@ object BangGiaoDich {
         val bang = BottomSheetDialog(activity)
         val b = BottomSheetHenBinding.inflate(activity.layoutInflater)
         bang.setContentView(b.root)
+        BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
         bang.behavior.state = BottomSheetBehavior.STATE_EXPANDED
 
         b.tvTieuDe.text = if (laDoiHen) "Đề xuất giờ hẹn khác" else "Đặt mua & hẹn giờ"
@@ -141,6 +143,7 @@ object BangGiaoDich {
         val bang = BottomSheetDialog(activity)
         val b = BottomSheetDaBanBinding.inflate(activity.layoutInflater)
         bang.setContentView(b.root)
+        BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
         bang.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         b.tvTenTin.text = "${tin.tieuDe} · giá rao ${DinhDang.gia(tin.gia)}"
         b.nhapGiaBan.setText(tin.gia.toString())
@@ -174,6 +177,7 @@ object BangGiaoDich {
         val bang = BottomSheetDialog(activity)
         val b = BottomSheetDanhGiaBinding.inflate(activity.layoutInflater)
         bang.setContentView(b.root)
+        BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
         bang.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         b.tvNguoiBan.text = "$tenNguoiBan · “$tieuDeTin”"
         val moTa = listOf("", "Rất tệ", "Tệ", "Bình thường", "Tốt", "Rất tốt")

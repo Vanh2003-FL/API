@@ -6,6 +6,7 @@ import android.os.Bundle
 import com.unimarket.du_lieu.repository.DanhMucRepository
 import com.unimarket.man_hinh.dang_nhap.DangKyActivity
 import com.unimarket.man_hinh.dang_nhap.DangNhapActivity
+import com.unimarket.tien_ich.BanPhim
 import com.unimarket.tien_ich.ThongBaoHeThong
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -53,6 +54,11 @@ class UniMarketApp : Application(), Application.ActivityLifecycleCallbacks {
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+
+    /** Mọi màn hình: chạm ra ngoài ô nhập thì ẩn bàn phím. */
+    override fun onActivityPostCreated(activity: Activity, savedInstanceState: Bundle?) {
+        BanPhim.gan(activity.window)
+    }
     override fun onActivityStarted(activity: Activity) {
         soManHinhHien++
     }

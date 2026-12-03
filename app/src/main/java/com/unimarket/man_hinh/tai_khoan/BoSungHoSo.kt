@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.unimarket.tien_ich.BanPhim
 import com.unimarket.R
 import com.unimarket.databinding.BottomSheetBoSungHoSoBinding
 import com.unimarket.du_lieu.repository.NguoiDungRepository
@@ -71,6 +72,7 @@ object BoSungHoSo {
         val bang = BottomSheetDialog(activity)
         val b = BottomSheetBoSungHoSoBinding.inflate(activity.layoutInflater)
         bang.setContentView(b.root)
+        BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
 
         // Liệt kê 4 mục: mục đã có (dấu tích xanh), mục thiếu (dấu X đỏ)
         for (muc in KiemTraHoSo.TAT_CA_MUC) {

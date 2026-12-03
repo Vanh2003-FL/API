@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.ChipGroup
+import com.unimarket.tien_ich.BanPhim
 import com.unimarket.R
 import com.unimarket.databinding.ActivityTimKiemBinding
 import com.unimarket.databinding.BottomSheetBoLocBinding
@@ -195,6 +196,7 @@ class TimKiemActivity : AppCompatActivity() {
         val bang = BottomSheetDialog(this)
         val b = BottomSheetBoLocBinding.inflate(layoutInflater)
         bang.setContentView(b.root)
+        BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
 
         fun veBang() {
             // Danh mục cha

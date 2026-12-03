@@ -11,6 +11,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.unimarket.tien_ich.BanPhim
 import com.unimarket.R
 import com.unimarket.databinding.ActivityQuanLyDanhMucBinding
 import com.unimarket.databinding.BottomSheetDanhMucBinding
@@ -81,6 +82,7 @@ class QuanLyDanhMucActivity : AppCompatActivity() {
         val bang = BottomSheetDialog(this)
         val b = BottomSheetDanhMucBinding.inflate(layoutInflater)
         bang.setContentView(b.root)
+        BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
         bang.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         val laSach = cha.ma == HangSo.SACH
 

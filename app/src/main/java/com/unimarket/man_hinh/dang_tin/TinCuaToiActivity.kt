@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
+import com.unimarket.tien_ich.BanPhim
 import com.unimarket.R
 import com.unimarket.databinding.ActivityTinCuaToiBinding
 import com.unimarket.databinding.BottomSheetDayTinBinding
@@ -165,6 +166,7 @@ class TinCuaToiActivity : AppCompatActivity(), TinCuaToiAdapter.ThaoTac {
             val bang = BottomSheetDialog(this)
             val b = BottomSheetDayTinBinding.inflate(layoutInflater)
             bang.setContentView(b.root)
+            BanPhim.gan(bang.window) // chạm ra ngoài ô nhập thì ẩn bàn phím
             var goiChon = HangSo.DS_GOI_DAY_TIN.first()
             HangSo.DS_GOI_DAY_TIN.forEachIndexed { i, goi ->
                 val nut = MaterialRadioButton(this).apply {

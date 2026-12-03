@@ -175,9 +175,10 @@
             app:singleLine="true" />
     </HorizontalScrollView>
 
-    <!-- (5) Ô nhập -->
+    <!-- (5) Ô nhập (tag giu_ban_phim: bấm Gửi không làm ẩn bàn phím) -->
     <LinearLayout
         android:layout_width="match_parent"
+        android:tag="giu_ban_phim"
         android:layout_height="wrap_content"
         android:background="@color/be_mat"
         android:gravity="center_vertical"
